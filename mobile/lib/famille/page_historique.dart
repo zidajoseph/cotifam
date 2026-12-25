@@ -1,19 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'gestion_famille.dart';
+import '../dates.dart';
+import '../registre.dart';
 import 'modeles.dart';
 
 class PageHistorique extends StatefulWidget {
-  const PageHistorique({super.key, required this.gestion});
+  const PageHistorique({super.key, required this.registre});
 
-  final GestionFamille gestion;
+  final Registre registre;
 
   @override
   State<PageHistorique> createState() => _PageHistoriqueState();
 }
 
 class _PageHistoriqueState extends State<PageHistorique> {
-  late final Future<List<Entree>> _entrees = widget.gestion.historique();
+  late final Future<List<Entree>> _entrees = widget.registre.historique();
 
   @override
   Widget build(BuildContext context) {

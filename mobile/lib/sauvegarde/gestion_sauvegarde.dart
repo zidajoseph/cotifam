@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 
-import '../famille/gestion_famille.dart';
+import '../cotisations/gestion_cotisations.dart';
+import '../dates.dart';
 import '../famille/modeles.dart';
+import '../rappels/gestion_avis.dart';
+import '../registre.dart';
+import '../stockage/donnees.dart';
 import '../stockage/stockage.dart';
 import 'fichier_sauvegarde.dart';
-import 'fichiers.dart';
+import '../partage/exterieur.dart';
 
 /// Sauvegarde ouverte et vérifiée, prête à être restaurée.
 class Apercu {
@@ -15,25 +19,21 @@ class Apercu {
 }
 
 class GestionSauvegarde extends ChangeNotifier {
-  GestionSauvegarde(
-    this._stockage,
-    this._gestion,
-    this._fichiers, {
-    DateTime Function()? horloge,
-  }) : _maintenant = horloge ?? DateTime.now {
-    _gestion.addListener(_actualiser);
+  GestionSauvegarde(this._registre, this._cotisations, this._exterieur) {
+    _registre.addListener(_actualiser);
     _actualiser();
   }
 
   static const delaiRappel = Duration(days: 7);
 
-  final Stockage _stockage;
-  final GestionFamille _gestion;
-  final Fichiers _fichiers;
-  final DateTime Function() _maintenant;
+  final Registre _registre;
+  final GestionCotisations _cotisations;
+  final Exterieur _exterieur;
+
+  Stockage get _stockage => _registre.stockage;
 
   EtatSauvegarde _etat = (derniere: null, change: false);
-  Famille? get familleActuelle => _gestion.famille;
+  Famille? get familleActuelle => _registre.donneesOuNul?.famille;
   DateTime? get derniere => _etat.derniere;
 
   /// Vrai si des données récentes seraient perdues avec le téléphone.
@@ -41,31 +41,32 @@ class GestionSauvegarde extends ChangeNotifier {
     if (!_etat.change) return false;
     final derniere = _etat.derniere;
     return derniere == null
-        ? (_gestion.famille?.actifs.length ?? 0) > 1
-        : _maintenant().difference(derniere) > delaiRappel;
+        ? (_registre.donneesOuNul?.famille.actifs.length ?? 0) > 1
+        : _registre.maintenant().difference(derniere) > delaiRappel;
   }
 
   Future<void> _actualiser() async {
-    if (_gestion.famille == null) return;
+    if (_registre.donneesOuNul == null) return;
     _etat = await _stockage.etatSauvegarde();
     notifyListeners();
   }
 
   @override
   void dispose() {
-    _gestion.removeListener(_actualiser);
+    _registre.removeListener(_actualiser);
     super.dispose();
   }
 
   /// Rend `false` si le menu de partage a été fermé sans rien choisir.
   Future<bool> sauvegarder({String? motDePasse}) async {
-    final quand = _maintenant();
+    _registre.exiger(Droit.partager);
+    final quand = _registre.maintenant();
     final octets = await ecrireSauvegarde(
       Sauvegarde(quand: quand, base: await _stockage.exporter()),
       motDePasse: motDePasse,
     );
     final jour = quand.toLocal().toIso8601String().substring(0, 10);
-    if (!await _fichiers.partager('cotifam-$jour.cotifam', octets)) {
+    if (!await _exterieur.partager('cotifam-$jour.cotifam', octets)) {
       return false;
     }
     await _stockage.noterSauvegarde(quand);
@@ -73,7 +74,7 @@ class GestionSauvegarde extends ChangeNotifier {
     return true;
   }
 
-  Future<Uint8List?> choisir() => _fichiers.choisir();
+  Future<Uint8List?> choisir() => _exterieur.choisir();
 
   Future<Apercu> lire(Uint8List octets, {String? motDePasse}) async {
     final sauvegarde = await lireSauvegarde(octets, motDePasse: motDePasse);
@@ -83,24 +84,23 @@ class GestionSauvegarde extends ChangeNotifier {
     );
   }
 
+  bool get peutRestaurer => _registre.peut(Droit.administrer);
+
   Future<void> restaurer(Apercu apercu) async {
+    if (!peutRestaurer) _registre.exiger(Droit.administrer);
+    final acteur = _registre.donneesOuNul == null ? null : _registre.acteur.nom;
     final quand = apercu.sauvegarde.quand;
     await _stockage.remplacer(apercu.sauvegarde.base);
-    try {
-      await _stockage.noterSauvegarde(quand);
-      final famille = (await _stockage.charger())!;
-      await _stockage.enregistrer(famille, [
-        Entree(
-          quand: _maintenant(),
-          auteur: famille.membres.firstWhere((m) => m.id == famille.moi).nom,
-          texte:
-              'Données restaurées depuis la sauvegarde du '
-              '${afficherDate(quand)}',
-        ),
-      ]);
-    } finally {
-      // La base a changé : les écrans doivent suivre, même après une erreur.
-      await _gestion.charger();
-    }
+    // Les codes sont maintenant ceux de la sauvegarde.
+    _registre.verrouiller();
+    // La base a changé : les écrans doivent suivre, même après une erreur.
+    await _registre.charger();
+    await _stockage.noterSauvegarde(quand);
+    await _registre.ecrire(
+      Changement(famille: _registre.famille, reglages: GestionAvis.oublier),
+      ['Données restaurées depuis la sauvegarde du ${afficherDate(quand)}'],
+      auteur: acteur,
+    );
+    await _cotisations.mettreAJour();
   }
 }

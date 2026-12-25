@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Bandes de pagne. Les couleurs sont celles de mobile/lib/theme.dart.
+       Android ne montre que les 72 unités du centre, dans une forme qui
+       change selon le téléphone : la pièce tient dans le cercle toujours
+       visible, de rayon 33. -->
+  <g id="fond">
+    <path fill="#6A1232" d="M0,0h108v108h-108z"/>
+    <path fill="#F2B632" d="M0,23h30v5h-30z M36,23h72v5h-72z"/>
+    <path fill="#0F5E5A" d="M0,30h62v10h-62z M68,30h40v10h-40z"/>
+    <path fill="#D98A9F" d="M0,68h40v10h-40z M46,68h62v10h-62z"/>
+    <path fill="#F2B632" d="M0,80h72v5h-72z M78,80h30v5h-30z"/>
+  </g>
+  <g id="piece">
+    <path fill="#6A1232" d="M54,26a28,28 0 1 0 0,56a28,28 0 1 0 0,-56z"/>
+    <path fill="#F2B632" d="M54,29a25,25 0 1 0 0,50a25,25 0 1 0 0,-50z"/>
+    <path fill="#6A1232" d="M41.5,43.5a4.5,4.5 0 1 0 0,9a4.5,4.5 0 1 0 0,-9z M66.5,43.5a4.5,4.5 0 1 0 0,9a4.5,4.5 0 1 0 0,-9z"/>
+    <path fill="#6A1232" d="M34,66.5v-4a7.5,7.5 0 0 1 15,0v4z M59,66.5v-4a7.5,7.5 0 0 1 15,0v4z"/>
+    <path fill="#F2B632" d="M42.5,72v-11.5a11.5,11.5 0 0 1 23,0v11.5z"/>
+    <path fill="#6A1232" d="M54,35a6,6 0 1 0 0,12a6,6 0 1 0 0,-12z M44.5,69v-8.5a9.5,9.5 0 0 1 19,0v8.5a2,2 0 0 1 -2,2h-15a2,2 0 0 1 -2,-2z"/>
+  </g>
+</svg>

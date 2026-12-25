@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../famille/champs.dart';
-import '../famille/modeles.dart';
+import '../ecrans/formulaire.dart';
+import '../dates.dart';
 import 'gestion_sauvegarde.dart';
 import 'page_restauration.dart';
 
@@ -123,12 +123,13 @@ class _PageSauvegardeState extends State<PageSauvegarde> {
                   child: Text(_enCours ? 'Préparation…' : 'Sauvegarder'),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: _enCours
-                      ? null
-                      : () => ouvrirRestauration(context, widget.sauvegarde),
-                  child: const Text('Restaurer une sauvegarde'),
-                ),
+                if (widget.sauvegarde.peutRestaurer)
+                  OutlinedButton(
+                    onPressed: _enCours
+                        ? null
+                        : () => ouvrirRestauration(context, widget.sauvegarde),
+                    child: const Text('Restaurer une sauvegarde'),
+                  ),
               ],
             ),
           ),

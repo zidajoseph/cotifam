@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../famille/champs.dart';
-import '../famille/gestion_famille.dart';
-import '../famille/modeles.dart';
+import '../ecrans/formulaire.dart';
+import '../dates.dart';
+import '../registre.dart';
 import '../stockage/stockage.dart';
 import 'fichier_sauvegarde.dart';
 import 'gestion_sauvegarde.dart';
@@ -30,11 +30,11 @@ Future<void> ouvrirRestauration(
         );
       }
     } on SauvegardeIllisible {
-      throw const RegleFamille(
+      throw const Regle(
         'Ce fichier n’est pas une sauvegarde de Cotifam, ou il est abîmé.',
       );
     } on SauvegardeTropRecente {
-      throw const RegleFamille(
+      throw const Regle(
         'Cette sauvegarde vient d’une version plus récente. Mets d’abord '
         'Cotifam à jour.',
       );

@@ -49,18 +49,50 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 | Tableau partagé | Deux versions : groupe (totaux, sans noms) et responsables (détail par membre). Image ou PDF. |
 | Historique | Une opération se corrige, elle ne se supprime pas. L'auteur et la date restent visibles. |
 | Déclaration | Le membre déclare avec une capture, le trésorier confirme, le reçu est créé. |
-| Reçu | Conservé dans l'application, partage facultatif. Une version anonyme peut signaler un paiement au groupe. |
+| Reçu | Conservé dans l'application, partage facultatif. Une version anonyme, sans nom ni montant, peut signaler un paiement au groupe. |
 | Cas réels | Solde de départ, paiement partiel ou en avance, dispense temporaire, départ d'un membre, changement de trésorier. |
-| Diaspora | Un membre peut payer dans une autre devise. |
+| Diaspora | Un membre peut payer dans une autre devise. Le montant reçu en FCFA compte, celui d'origine est noté à côté. |
 | Dépenses | Toutes les sorties d'argent sont suivies, avec photo du justificatif. |
-| Numéros de dépôt | La personne qui garde les fonds peut avoir plusieurs numéros, chacun lié à un service (Orange Money, Moov Money, etc.). Ils figurent tous dans l'application, les rappels et le lien de visite. |
+| Numéros de dépôt | La personne qui garde les fonds peut avoir plusieurs numéros, chacun lié à un service (Orange Money, Moov Money, etc.). L'argent est suivi par numéro et en espèces. Ils figurent tous dans l'application, les rappels et le lien de visite. |
 | Numéros des membres | Chaque membre a une fiche avec un ou plusieurs numéros, visibles par toute la famille dans l'application. |
 | Rôles | Administrateur, trésorier, membre. |
+
+## Règles de calcul
+
+- Le montant dû est figé au début de chaque période. Tant qu'aucun paiement n'existe, changer la cotisation refait les périodes. Ensuite, le changement vaut à partir de la période suivante, ou dès la période en cours pour les montants, au choix.
+- Un paiement solde d'abord la période la plus ancienne. Le surplus est une avance.
+- Un membre est en retard le lendemain de l'échéance.
+- Un nouveau membre cotise à partir de la période choisie. Un membre parti ne doit rien de nouveau.
+- Retard ou avance d'avant Cotifam : noté sur la fiche, sans changer le solde de la caisse.
+- Les soldes sont toujours calculés à partir des opérations. Un retrait ou un transfert déplace l'argent ; seuls les frais sortent de la caisse.
+- Une cagnotte a son propre solde. Son argent peut être sur les mêmes numéros que la caisse commune : l'accueil montre le total de chaque endroit.
+- À la clôture d'une cagnotte, son solde revient à zéro. Si elle a trop dépensé, la caisse commune couvre le manque. La rouvrir annule ce qui a été fait du reste.
+- Corriger ou annuler demande un motif. L'ancienne opération reste visible et ne compte plus.
+
+## Partages et rappels
+
+- Cotifam ouvre la conversation WhatsApp avec le message écrit, une personne l'envoie. L'application ne sait pas si le message est parti.
+- Le message et l'image du groupe ne nomment personne en retard. L'image des responsables donne le détail.
+- Les notifications sont facultatives et propres à chaque téléphone : 3 jours avant la date limite, puis le lendemain s'il reste des paiements. Elles couvrent aussi les cagnottes. Une restauration les désactive, il faut les réactiver.
+
+## Codes d'accès sur un téléphone partagé
+
+- Facultatif : sans aucun code, l'application s'ouvre directement et tout est permis.
+- Le premier code est celui d'un administrateur. Un code de secours s'affiche alors une seule fois. Il ne sert qu'une fois, puis un autre le remplace.
+- Les droits viennent du rôle du membre : administrateur, trésorier, les deux, ou consultation seule. Chaque action les vérifie, pas seulement les boutons.
+- L'application se verrouille après 3 minutes en arrière-plan, et après une restauration.
+- Après 5 erreurs : attente de 30 secondes, doublée à chaque nouvelle erreur, jusqu'à une heure. Elle survit à un redémarrage.
+- Limites : les données ne sont pas chiffrées sur le téléphone, et changer son horloge contourne l'attente. Le verrouillage du téléphone reste nécessaire.
+- Sans aucun code d'administrateur ni code de secours, les données ne s'ouvrent plus, même depuis une sauvegarde faite avec ces codes.
+
+## Confidentialité
+
+La [politique](confidentialite.md) et la page « Confidentialité » de l'application disent la même chose. Un changement dans les données gardées ou partagées modifie les deux, ainsi que les [déclarations Google Play](google-play/declarations.md).
 
 ## Technique
 
 - Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.
-- Base SQLite sur le téléphone. L'historique y est protégé contre la modification et l'effacement.
+- Base SQLite sur le téléphone. L'historique, les opérations, leurs corrections et les photos y sont protégés contre la modification et l'effacement.
 - Dépôt public sur GitHub. Aucun secret, vrai numéro ou SMS réel ne doit y figurer.
 - GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
 - Le dernier APK de test est publié sur la page « Releases », à une adresse fixe donnée dans le README.
@@ -92,8 +124,6 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 
 - Les numéros des membres n'apparaissent pas sur le lien de visite, car celui-ci peut circuler hors de la famille.
 - Tout ajout ou retrait d'un numéro de dépôt est inscrit dans l'historique et signalé à la famille, pour éviter les fraudes.
-- Les montants reçus sont suivis par numéro de dépôt, pour faciliter les vérifications.
-- Le reçu anonyme n'indique pas le montant, car celui-ci peut trahir le palier, donc la personne.
 - Le lien de visite ne montre aucun nom de retardataire et peut être désactivé.
 
 ## Plus tard
@@ -108,4 +138,3 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 - Exemples réels de SMS de dépôt, anonymisés, pour chaque opérateur utilisé.
 - Famille pilote.
 - Licence du code, si d'autres doivent pouvoir le réutiliser.
-- Taux de change pour la diaspora : taux fixe ou montant reçu en FCFA.

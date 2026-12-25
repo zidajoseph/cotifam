@@ -1,23 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../famille/gestion_famille.dart';
+import '../cotifam.dart';
+import '../ecrans/formulaire.dart';
 import '../famille/page_creation.dart';
-import '../sauvegarde/gestion_sauvegarde.dart';
 import '../sauvegarde/page_restauration.dart';
 import '../theme.dart';
+import 'page_confidentialite.dart';
 
 /// Version affichée, fournie à la construction par `--dart-define=VERSION=...`.
 const versionApp = String.fromEnvironment('VERSION', defaultValue: 'locale');
 
 class PageAccueil extends StatelessWidget {
-  const PageAccueil({
-    super.key,
-    required this.gestion,
-    required this.sauvegarde,
-  });
+  const PageAccueil({super.key, required this.app});
 
-  final GestionFamille gestion;
-  final GestionSauvegarde sauvegarde;
+  final Cotifam app;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +66,7 @@ class PageAccueil extends StatelessWidget {
                           ),
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => PageCreation(gestion: gestion),
+                              builder: (_) => PageCreation(app: app),
                             ),
                           ),
                           child: const Text('Créer ma famille'),
@@ -82,7 +78,7 @@ class PageAccueil extends StatelessWidget {
                             side: const BorderSide(color: Couleurs.rose),
                           ),
                           onPressed: () =>
-                              ouvrirRestauration(context, sauvegarde),
+                              ouvrirRestauration(context, app.sauvegarde),
                           child: const Text('Restaurer une sauvegarde'),
                         ),
                         const SizedBox(height: 16),
@@ -93,6 +89,16 @@ class PageAccueil extends StatelessWidget {
                             color: Couleurs.rosePale,
                           ),
                         ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () => ouvrir<void>(
+                            context,
+                            PageConfidentialite(exterieur: app.exterieur),
+                          ),
+                          child: const Text('Confidentialité'),
+                        ),
                       ],
                     ),
                   ),
@@ -101,41 +107,6 @@ class PageAccueil extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Bande de couleurs qui rappelle un pagne tissé. Purement décorative.
-class BandeTissee extends StatelessWidget {
-  const BandeTissee({super.key});
-
-  static const _bandes = [
-    (Couleurs.safran, 12),
-    (Colors.white, 2),
-    (Couleurs.vert, 20),
-    (Colors.white, 2),
-    (Couleurs.rose, 16),
-    (Colors.white, 2),
-    (Couleurs.safran, 6),
-    (Couleurs.bordeaux, 18),
-    (Colors.white, 2),
-    (Couleurs.vert, 20),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 14,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (couleur, largeur) in _bandes)
-            Expanded(
-              flex: largeur,
-              child: ColoredBox(color: couleur),
-            ),
-        ],
       ),
     );
   }
