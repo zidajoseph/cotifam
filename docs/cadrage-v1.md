@@ -69,6 +69,12 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 - À la clôture d'une cagnotte, son solde revient à zéro. Si elle a trop dépensé, la caisse commune couvre le manque. La rouvrir annule ce qui a été fait du reste.
 - Corriger ou annuler demande un motif. L'ancienne opération reste visible et ne compte plus.
 
+## Partages et rappels
+
+- Cotifam ouvre la conversation WhatsApp avec le message écrit, une personne l'envoie. L'application ne sait pas si le message est parti.
+- Le message et l'image du groupe ne nomment personne en retard. L'image des responsables donne le détail.
+- Les notifications sont facultatives et propres à chaque téléphone : 3 jours avant la date limite, puis le lendemain s'il reste des paiements. Elles couvrent aussi les cagnottes. Une restauration les désactive, il faut les réactiver.
+
 ## Technique
 
 - Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.

@@ -8,7 +8,7 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 | 2 | Cotisations et paiements | Fait, sauf vrais formats de SMS et essai sur téléphone |
 | 3 | Dépenses et tableau de bord | Fait, à essayer sur téléphone |
 | 4 | Cagnottes par événement | Fait, à essayer sur téléphone |
-| 5 | Partages et rappels | À faire |
+| 5 | Partages et rappels | Fait, à essayer sur téléphone |
 | 6 | Utilisateurs sur le téléphone | À faire |
 | 7 | Famille pilote et Google Play | À faire |
 
@@ -91,8 +91,7 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 - [x] Participation libre, à montant fixe ou par palier
 - [x] Paiements à la main ou par SMS, contributeurs hors de la famille
 - [x] Dépenses avec justificatif, comptées à part de la caisse commune
-- [x] Progression et participants
-- [ ] Relance de ceux qui restent (avec l'étape 5)
+- [x] Progression, participants, relance de ceux qui restent
 - [x] Clôture : reste remis à la personne ou versé dans la caisse, bilan à partager
 - [x] Réouverture, notée dans l'historique
 
@@ -100,11 +99,11 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 
 ## Étape 5. Partages et rappels
 
-- [ ] Tableau pour le groupe, sans noms, en image ou PDF
-- [ ] Tableau pour les responsables, avec le détail par membre
-- [ ] Rappel personnel déjà rédigé : nom, montant, numéros de dépôt. Un appui ouvre la conversation WhatsApp
-- [ ] Message général pour le groupe, sans nom de retardataire
-- [ ] Notification à la personne qui garde la caisse, avant et après l'échéance
+- [x] Tableau pour le groupe, sans noms, en image ou PDF
+- [x] Tableau pour les responsables, avec le détail par membre
+- [x] Rappel personnel déjà rédigé : nom, montant, numéros de dépôt. Un appui ouvre la conversation WhatsApp
+- [x] Message général pour le groupe, sans nom de retardataire
+- [x] Notification à la personne qui garde la caisse, avant et après l'échéance
 
 *Fini quand :* les images se lisent bien dans WhatsApp et chaque lien ouvre la bonne personne.
 

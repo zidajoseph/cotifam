@@ -22,7 +22,8 @@ class PagePartageCagnotte extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PagePartage(
     titre: 'Bilan',
-    fichiers: app.fichiers,
+    exterieur: app.exterieur,
+    pdf: true,
     versions: [
       VersionImage(
         nom: 'Groupe',

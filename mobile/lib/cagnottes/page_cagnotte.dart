@@ -9,6 +9,7 @@ import '../ecrans/champs.dart';
 import '../ecrans/formulaire.dart';
 import '../famille/modeles.dart';
 import '../partage/image_cagnotte.dart';
+import '../partage/page_rappels.dart';
 import '../registre.dart';
 import '../theme.dart';
 import 'modeles.dart';
@@ -110,6 +111,19 @@ class PageCagnotte extends StatelessWidget {
                 ),
             ],
           ),
+          if (c.ouverte &&
+              bilan.aRelancer.isNotEmpty &&
+              app.registre.peut(Droit.partager))
+            OutlinedButton.icon(
+              onPressed: () => ouvrir<void>(
+                context,
+                PageRappels(app: app, cagnotteId: c.id),
+              ),
+              icon: const Icon(Icons.chat_outlined),
+              label: Text(
+                'Rappeler ceux qui restent (${bilan.aRelancer.length})',
+              ),
+            ),
           if (operations.isNotEmpty) const TitreSection('Opérations'),
           for (final o in operations) LigneOperation(app: app, operation: o),
           const SizedBox.shrink(),

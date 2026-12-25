@@ -3,11 +3,12 @@ import 'package:flutter/foundation.dart';
 import '../cotisations/gestion_cotisations.dart';
 import '../dates.dart';
 import '../famille/modeles.dart';
+import '../rappels/gestion_avis.dart';
 import '../registre.dart';
 import '../stockage/donnees.dart';
 import '../stockage/stockage.dart';
 import 'fichier_sauvegarde.dart';
-import 'fichiers.dart';
+import '../partage/exterieur.dart';
 
 /// Sauvegarde ouverte et vérifiée, prête à être restaurée.
 class Apercu {
@@ -18,7 +19,7 @@ class Apercu {
 }
 
 class GestionSauvegarde extends ChangeNotifier {
-  GestionSauvegarde(this._registre, this._cotisations, this._fichiers) {
+  GestionSauvegarde(this._registre, this._cotisations, this._exterieur) {
     _registre.addListener(_actualiser);
     _actualiser();
   }
@@ -27,7 +28,7 @@ class GestionSauvegarde extends ChangeNotifier {
 
   final Registre _registre;
   final GestionCotisations _cotisations;
-  final Fichiers _fichiers;
+  final Exterieur _exterieur;
 
   Stockage get _stockage => _registre.stockage;
 
@@ -65,7 +66,7 @@ class GestionSauvegarde extends ChangeNotifier {
       motDePasse: motDePasse,
     );
     final jour = quand.toLocal().toIso8601String().substring(0, 10);
-    if (!await _fichiers.partager('cotifam-$jour.cotifam', octets)) {
+    if (!await _exterieur.partager('cotifam-$jour.cotifam', octets)) {
       return false;
     }
     await _stockage.noterSauvegarde(quand);
@@ -73,7 +74,7 @@ class GestionSauvegarde extends ChangeNotifier {
     return true;
   }
 
-  Future<Uint8List?> choisir() => _fichiers.choisir();
+  Future<Uint8List?> choisir() => _exterieur.choisir();
 
   Future<Apercu> lire(Uint8List octets, {String? motDePasse}) async {
     final sauvegarde = await lireSauvegarde(octets, motDePasse: motDePasse);
@@ -90,9 +91,10 @@ class GestionSauvegarde extends ChangeNotifier {
     // La base a changé : les écrans doivent suivre, même après une erreur.
     await _registre.charger();
     await _stockage.noterSauvegarde(quand);
-    await _registre.ecrire(Changement(famille: _registre.famille), [
-      'Données restaurées depuis la sauvegarde du ${afficherDate(quand)}',
-    ]);
+    await _registre.ecrire(
+      Changement(famille: _registre.famille, reglages: GestionAvis.oublier),
+      ['Données restaurées depuis la sauvegarde du ${afficherDate(quand)}'],
+    );
     await _cotisations.mettreAJour();
   }
 }

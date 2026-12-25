@@ -25,6 +25,14 @@ Future<void> toucher(WidgetTester tester, Finder cible) async {
   // Un champ actif ramènerait la page à lui.
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
+  // Une longue liste ne construit que ce qu'elle montre.
+  if (cible.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      cible,
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+  }
   await tester.ensureVisible(cible);
   await tester.pumpAndSettle();
   await tester.tap(cible);

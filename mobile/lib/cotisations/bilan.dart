@@ -5,25 +5,27 @@ import 'calculs.dart';
 
 /// Situation de toute la famille à un jour donné.
 class Bilan {
-  Bilan(this._d, this.jour);
+  /// Pour la période en cours, ou une autre, [periode].
+  Bilan(this._d, this.jour, {Periode? periode})
+    : periode = periode ?? _d.periodes.lastOrNull;
 
   final Donnees _d;
   final DateTime jour;
 
-  /// Période en cours, ou `null` si la première est à venir.
-  Periode? get periode => _d.periodes.lastOrNull;
+  /// `null` si la première période est à venir.
+  final Periode? periode;
 
   /// Compte de chaque membre présent, dans l'ordre de la famille.
   late final Map<Membre, Compte> comptes = {
     for (final m in _d.famille.actifs) m: _d.compte(m, jour),
   };
 
-  LigneCompte? ligneEnCours(Membre m) {
-    final derniere = comptes[m]?.lignes.lastOrNull;
-    return derniere != null && derniere.periode?.debut == periode?.debut
-        ? derniere
-        : null;
-  }
+  /// Ce que le membre doit pour la période.
+  LigneCompte? ligneEnCours(Membre m) => periode == null
+      ? null
+      : comptes[m]?.lignes
+            .where((l) => l.periode?.debut == periode!.debut)
+            .firstOrNull;
 
   late final List<LigneCompte> _enCours = [
     for (final m in comptes.keys)

@@ -149,14 +149,14 @@ void main() {
     await toucher(tester, find.text('Aucune sauvegarde pour le moment'));
 
     // Menu de partage fermé : rien n'est compté comme sauvegardé.
-    t.fichiers.accepte = false;
+    t.exterieur.accepte = false;
     await toucher(tester, find.text('Sauvegarder'));
     expect(find.textContaining('Aucune sauvegarde faite'), findsOneWidget);
     expect(t.app.sauvegarde.derniere, isNull);
 
-    t.fichiers.accepte = true;
+    t.exterieur.accepte = true;
     await toucher(tester, find.text('Sauvegarder'));
-    expect(t.fichiers.nom, matches(r'^cotifam-\d{4}-\d\d-\d\d\.cotifam$'));
+    expect(t.exterieur.nom, matches(r'^cotifam-\d{4}-\d\d-\d\d\.cotifam$'));
     await toucher(tester, find.byType(BackButton));
     expect(find.textContaining('sauvegarde'), findsNothing);
 
@@ -165,7 +165,7 @@ void main() {
       final dossier = await dossierTemporaire();
       return Telephone.ouvrir(
         chemin: '${dossier.path}/neuf.db',
-        fichiers: ancien.fichiers,
+        exterieur: ancien.exterieur,
       );
     }))!;
     await afficher(tester, t);
@@ -185,7 +185,7 @@ void main() {
     await afficher(tester, t);
     await toucher(tester, find.text('Plus'));
     await toucher(tester, find.text('Sauvegarde'));
-    t.fichiers.octets = Uint8List.fromList(List.filled(200, 7));
+    t.exterieur.octets = Uint8List.fromList(List.filled(200, 7));
     await toucher(tester, find.text('Restaurer une sauvegarde'));
     expect(find.textContaining('n’est pas une sauvegarde'), findsOneWidget);
     expect(famille().nom, 'Sawadogo');
@@ -202,7 +202,7 @@ void main() {
     await toucher(tester, find.text('Sauvegarder'));
     expect(find.text('Il faut au moins 8 caractères'), findsOneWidget);
     expect(find.text('Les deux mots de passe sont différents'), findsOneWidget);
-    expect(t.fichiers.octets, isNull);
+    expect(t.exterieur.octets, isNull);
   });
 
   testWidgets('petit écran et grands caractères ne débordent pas', (
@@ -306,8 +306,8 @@ void main() {
     await toucher(tester, find.text('Partager un reçu'));
     expect(find.text('décembre 2026'), findsOneWidget);
     await toucher(tester, find.text('Partager l’image'));
-    expect(t.fichiers.nom, 'recu-cotifam.png');
-    expect(t.fichiers.octets!.sublist(1, 4), 'PNG'.codeUnits);
+    expect(t.exterieur.nom, 'recu-cotifam.png');
+    expect(t.exterieur.octets!.sublist(1, 4), 'PNG'.codeUnits);
 
     // Le reçu anonyme ne donne ni le nom, ni le montant.
     await toucher(tester, find.text('Anonyme'));

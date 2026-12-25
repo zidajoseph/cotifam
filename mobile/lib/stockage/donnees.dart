@@ -15,6 +15,7 @@ class Donnees {
     this.corrections = const {},
     this.cagnottes = const [],
     this.evenements = evenementsPredefinis,
+    this.reglages = const {},
   });
 
   final Famille famille;
@@ -34,6 +35,9 @@ class Donnees {
 
   /// Tous les événements, même masqués.
   final List<Evenement> evenements;
+
+  /// Préférences de ce téléphone.
+  final Map<String, String> reglages;
 
   Cagnotte cagnotte(String id) => cagnottes.firstWhere((c) => c.id == id);
   Evenement evenement(String id) => evenements.firstWhere((e) => e.id == id);
@@ -135,6 +139,7 @@ class Changement {
     this.photos = const [],
     this.cagnottes = const [],
     this.evenements = const [],
+    this.reglages = const {},
   });
 
   final Famille famille;
@@ -152,4 +157,7 @@ class Changement {
   /// Cagnottes et événements à ajouter ou à remplacer.
   final List<Cagnotte> cagnottes;
   final List<Evenement> evenements;
+
+  /// Préférences à changer, ou à oublier si la valeur est `null`.
+  final Map<String, String?> reglages;
 }

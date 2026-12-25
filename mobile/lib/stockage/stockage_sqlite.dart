@@ -21,7 +21,13 @@ class StockageSqlite implements Stockage {
 
   /// Une fonction par version de la base, dans l'ordre. Une version livrée ne
   /// se modifie plus : tout changement s'ajoute à la fin.
-  static final _migrations = [_version1, _version2, _version3, _version4];
+  static final _migrations = [
+    _version1,
+    _version2,
+    _version3,
+    _version4,
+    _version5,
+  ];
 
   static const _tablesProtegees = [
     'historique',
@@ -217,6 +223,12 @@ class StockageSqlite implements Stockage {
     await lot.commit(noResult: true);
   }
 
+  static Future<void> _version5(Database db) => db.execute('''
+    CREATE TABLE reglage (
+      cle TEXT PRIMARY KEY,
+      valeur TEXT NOT NULL
+    )''');
+
   /// Interdit de modifier ou d'effacer les lignes d'une table.
   static void _proteger(Batch lot, String table) {
     for (final action in ['UPDATE', 'DELETE']) {
@@ -237,10 +249,14 @@ class StockageSqlite implements Stockage {
     final corrections = await _base.query('correction');
     final cagnottes = await _lireCagnottes(_base);
     final evenements = await _lireEvenements(_base);
+    final reglages = await _base.query('reglage');
     return Donnees(
       famille: famille,
       cagnottes: cagnottes,
       evenements: evenements,
+      reglages: {
+        for (final r in reglages) r['cle']! as String: r['valeur']! as String,
+      },
       periodes: [
         for (final p in await _base.query('periode', orderBy: 'debut'))
           Periode(
@@ -429,6 +445,13 @@ class StockageSqlite implements Stockage {
           'montant': e.montant,
           'dispense': e.dispense,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      for (final MapEntry(key: cle, value: valeur)
+          in changement.reglages.entries) {
+        await t.delete('reglage', where: 'cle = ?', whereArgs: [cle]);
+        if (valeur != null) {
+          await t.insert('reglage', {'cle': cle, 'valeur': valeur});
+        }
       }
       for (final e in changement.evenements) {
         await _ecraser(t, 'evenement', {

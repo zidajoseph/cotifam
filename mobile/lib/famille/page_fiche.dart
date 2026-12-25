@@ -8,6 +8,8 @@ import '../cotisations/page_paiement.dart';
 import '../cotisations/page_situation.dart';
 import '../dates.dart';
 import '../ecrans/formulaire.dart';
+import '../partage/page_rappels.dart';
+import '../partage/textes.dart';
 import '../registre.dart';
 import '../theme.dart';
 import 'modeles.dart';
@@ -71,6 +73,22 @@ class PageFiche extends StatelessWidget {
                   ouvrir<void>(context, PagePaiement(app: app, membre: m)),
               icon: const Icon(Icons.add),
               label: const Text('Enregistrer un paiement'),
+            ),
+          if (!compte.etat.enRegle && app.registre.peut(Droit.partager))
+            OutlinedButton.icon(
+              onPressed: () => ouvrir<bool>(
+                context,
+                PageRappel(
+                  app: app,
+                  rappel: (
+                    membre: m,
+                    situation: decrireCompte(compte),
+                    texte: rappelCotisation(d.famille, m, compte),
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.chat_outlined),
+              label: const Text('Envoyer un rappel'),
             ),
           const TitreSection('Périodes'),
           if (compte.lignes.isEmpty)

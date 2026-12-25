@@ -52,7 +52,7 @@ class PageRecu extends StatelessWidget {
     final d = app.registre.donnees;
     return PagePartage(
       titre: 'Reçu',
-      fichiers: app.fichiers,
+      exterieur: app.exterieur,
       autres: autres,
       versions: [
         VersionImage(

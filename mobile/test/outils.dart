@@ -3,13 +3,14 @@ import 'dart:typed_data';
 
 import 'package:cotifam/cotifam.dart';
 import 'package:cotifam/famille/modeles.dart';
-import 'package:cotifam/sauvegarde/fichiers.dart';
+import 'package:cotifam/partage/exterieur.dart';
+import 'package:cotifam/rappels/notifications.dart';
 import 'package:cotifam/stockage/stockage_sqlite.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Remplace le menu de partage et le choix de fichier du téléphone.
-class FichiersTest implements Fichiers {
+class ExterieurTest implements Exterieur {
   bool accepte = true;
   String? nom;
   Uint8List? octets;
@@ -26,23 +27,50 @@ class FichiersTest implements Fichiers {
   @override
   Future<Uint8List?> choisir() async => octets;
 
+  /// Messages ouverts : le numéro, `null` pour le menu de partage, et le texte.
+  final List<(String?, String)> messages = [];
+  bool avecWhatsapp = true;
+
+  @override
+  Future<void> partagerTexte(String texte) async => messages.add((null, texte));
+
+  @override
+  Future<bool> whatsapp(String numero, String texte) async {
+    if (avecWhatsapp) messages.add((numero, texte));
+    return avecWhatsapp;
+  }
+
   Uint8List? image;
 
   @override
   Future<Uint8List?> photo({required bool appareil}) async => image;
 }
 
+/// Garde les notifications prévues au lieu de les programmer.
+class NotificationsTest implements Notifications {
+  bool accepte = true;
+  List<Avis> avis = const [];
+
+  @override
+  Future<bool> autoriser() async => accepte;
+
+  @override
+  Future<void> programmer(List<Avis> avis) async => this.avis = avis;
+}
+
 /// Téléphone de test, avec une vraie base SQLite et une horloge réglable.
 class Telephone {
-  Telephone._(this.stockage, this.fichiers, this._temps, this._chemin);
+  Telephone._(this.stockage, this.exterieur, this._temps, this._chemin);
 
   final StockageSqlite stockage;
-  final FichiersTest fichiers;
+  final ExterieurTest exterieur;
   final List<DateTime> _temps;
+  final notifications = NotificationsTest();
   final String _chemin;
   late final app = Cotifam(
     stockage,
-    fichiers: fichiers,
+    exterieur: exterieur,
+    notifications: notifications,
     horloge: () => _temps.first,
   );
 
@@ -51,7 +79,7 @@ class Telephone {
 
   static Future<Telephone> ouvrir({
     String? chemin,
-    FichiersTest? fichiers,
+    ExterieurTest? exterieur,
     DateTime? maintenant,
   }) async {
     sqfliteFfiInit();
@@ -60,7 +88,7 @@ class Telephone {
         fabrique: databaseFactoryFfiNoIsolate,
         chemin: chemin ?? inMemoryDatabasePath,
       ),
-      fichiers ?? FichiersTest(),
+      exterieur ?? ExterieurTest(),
       [maintenant ?? DateTime(2026, 12, 5, 9)],
       chemin ?? inMemoryDatabasePath,
     );

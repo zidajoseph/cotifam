@@ -3,11 +3,20 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart' hide XFile;
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Fichiers échangés avec les autres applications du téléphone.
-abstract interface class Fichiers {
+import 'textes.dart';
+
+/// Échanges avec les autres applications du téléphone.
+abstract interface class Exterieur {
   /// Ouvre le menu de partage. Rend `false` si la personne l'a fermé.
   Future<bool> partager(String nom, Uint8List octets, {String? texte});
+
+  Future<void> partagerTexte(String texte);
+
+  /// Ouvre la conversation WhatsApp avec le message déjà écrit : il reste à
+  /// l'envoyer. Rend `false` si rien n'a pu s'ouvrir.
+  Future<bool> whatsapp(String numero, String texte);
 
   /// Laisse choisir un fichier. Rend `null` si rien n'est choisi.
   Future<Uint8List?> choisir();
@@ -17,8 +26,8 @@ abstract interface class Fichiers {
   Future<Uint8List?> photo({required bool appareil});
 }
 
-class FichiersTelephone implements Fichiers {
-  const FichiersTelephone();
+class ExterieurTelephone implements Exterieur {
+  const ExterieurTelephone();
 
   @override
   Future<bool> partager(String nom, Uint8List octets, {String? texte}) async {
@@ -31,6 +40,16 @@ class FichiersTelephone implements Fichiers {
     );
     return resultat.status != ShareResultStatus.dismissed;
   }
+
+  @override
+  Future<void> partagerTexte(String texte) =>
+      SharePlus.instance.share(ShareParams(text: texte));
+
+  @override
+  Future<bool> whatsapp(String numero, String texte) => launchUrl(
+    lienWhatsapp(numero, texte),
+    mode: LaunchMode.externalApplication,
+  );
 
   @override
   Future<Uint8List?> choisir() async =>

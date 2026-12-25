@@ -11,6 +11,8 @@ import '../cotisations/page_paiement.dart';
 import '../dates.dart';
 import '../ecrans/formulaire.dart';
 import '../famille/modeles.dart';
+import '../partage/page_rappels.dart';
+import '../partage/page_tableau.dart';
 import '../registre.dart';
 import '../sauvegarde/page_sauvegarde.dart';
 import '../theme.dart';
@@ -93,6 +95,25 @@ class TableauDeBord extends StatelessWidget {
         ],
         const SizedBox(height: 24),
         _Periode(bilan: app.bilan, voirRestants: voirRestants),
+        if (app.registre.peut(Droit.partager)) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => ouvrir<void>(context, PageTableau(app: app)),
+                icon: const Icon(Icons.share_outlined),
+                label: const Text('Partager'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => ouvrir<void>(context, PageRappels(app: app)),
+                icon: const Icon(Icons.chat_outlined),
+                label: const Text('Rappels'),
+              ),
+            ],
+          ),
+        ],
         if (poches.isNotEmpty) ...[
           const SizedBox(height: 24),
           const TitreSection('Où est l’argent'),

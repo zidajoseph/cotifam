@@ -1,11 +1,14 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../ecrans/formulaire.dart';
-import '../sauvegarde/fichiers.dart';
+import 'exterieur.dart';
 import '../theme.dart';
 
 /// Image à partager, dans l'une de ses versions.
@@ -25,20 +28,44 @@ class VersionImage {
   final String? aide;
 }
 
+/// Met une image PNG sur une page de même forme, large comme une feuille A4.
+///
+/// Le calcul se fait à part, pour ne pas figer l'écran. Cette fonction reste
+/// hors de la page : sinon, toute la page partirait avec l'image.
+Future<Uint8List> mettreEnPdf(Uint8List png) => Isolate.run(() {
+  final image = pw.MemoryImage(png);
+  const largeur = 595.0;
+  final hauteur = largeur * image.height! / image.width!;
+  final document = pw.Document()
+    ..addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat(largeur, hauteur),
+        build: (_) => pw.Image(image),
+      ),
+    );
+  return document.save();
+});
+
 /// Montre une image telle qu'elle sera envoyée, puis ouvre le partage.
 class PagePartage extends StatefulWidget {
   const PagePartage({
     super.key,
     required this.titre,
     required this.versions,
-    required this.fichiers,
+    required this.exterieur,
+    this.avant = const [],
     this.autres = const [],
+    this.pdf = false,
   });
 
   final String titre;
   final List<VersionImage> versions;
-  final Fichiers fichiers;
+  final Exterieur exterieur;
+  final List<Widget> avant;
   final List<Widget> autres;
+
+  /// Propose aussi un PDF.
+  final bool pdf;
 
   @override
   State<PagePartage> createState() => _PagePartageState();
@@ -58,14 +85,15 @@ class _PagePartageState extends State<PagePartage> {
     return octets!.buffer.asUint8List();
   }
 
-  Future<void> _partager() async {
+  Future<void> _partager({bool pdf = false}) async {
     setState(() => _enCours = true);
     await tenter(context, () async {
-      await widget.fichiers.partager(
-        '${widget.versions[_choix].fichier}.png',
-        await _photographier(),
+      final image = await _photographier();
+      await widget.exterieur.partager(
+        '${widget.versions[_choix].fichier}.${pdf ? 'pdf' : 'png'}',
+        pdf ? await mettreEnPdf(image) : image,
       );
-    }, echec: 'L’image n’a pas pu être partagée.');
+    }, echec: 'Le partage n’a pas abouti.');
     if (mounted) setState(() => _enCours = false);
   }
 
@@ -75,6 +103,7 @@ class _PagePartageState extends State<PagePartage> {
     return PageSimple(
       titre: widget.titre,
       enfants: [
+        ...widget.avant,
         if (widget.versions.length > 1)
           SegmentedButton<int>(
             segments: [
@@ -101,6 +130,12 @@ class _PagePartageState extends State<PagePartage> {
           icon: const Icon(Icons.share_outlined),
           label: const Text('Partager l’image'),
         ),
+        if (widget.pdf)
+          OutlinedButton.icon(
+            onPressed: _enCours ? null : () => _partager(pdf: true),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('Partager en PDF'),
+          ),
         ...widget.autres,
       ],
     );

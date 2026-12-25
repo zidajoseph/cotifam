@@ -11,6 +11,7 @@ import '../famille/page_cotisation.dart';
 import '../famille/page_famille.dart';
 import '../famille/page_historique.dart';
 import '../famille/page_membre.dart';
+import '../rappels/gestion_avis.dart';
 import '../registre.dart';
 import '../sauvegarde/page_sauvegarde.dart';
 import '../theme.dart';
@@ -115,12 +116,33 @@ class _Plus extends StatelessWidget {
 
   final Cotifam app;
 
+  Future<void> _changerAvis(BuildContext context, bool actifs) =>
+      tenter(context, () async {
+        if (!await app.avis.changer(actifs: actifs)) {
+          throw const Regle(
+            'Le téléphone refuse les notifications de Cotifam. Autorise-les '
+            'dans ses réglages.',
+          );
+        }
+      });
+
   @override
   Widget build(BuildContext context) {
     final f = app.registre.famille;
     final peut = app.registre.peut;
     return ListView(
       children: [
+        if (peut(Droit.partager))
+          SwitchListTile(
+            secondary: const Icon(Icons.notifications_outlined),
+            title: const Text('Notifications d’échéance'),
+            subtitle: const Text(
+              'Sur ce téléphone, ${GestionAvis.joursAvant} jours avant la date '
+              'limite et le lendemain',
+            ),
+            value: app.avis.actifs,
+            onChanged: (v) => _changerAvis(context, v),
+          ),
         for (final (icone, titre, aide, page) in [
           if (peut(Droit.administrer))
             (

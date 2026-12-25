@@ -3,8 +3,10 @@ import 'caisse/gestion_caisse.dart';
 import 'cotisations/bilan.dart';
 import 'cotisations/gestion_cotisations.dart';
 import 'famille/gestion_famille.dart';
+import 'rappels/gestion_avis.dart';
+import 'rappels/notifications.dart';
 import 'registre.dart';
-import 'sauvegarde/fichiers.dart';
+import 'partage/exterieur.dart';
 import 'sauvegarde/gestion_sauvegarde.dart';
 import 'stockage/stockage.dart';
 
@@ -12,17 +14,21 @@ import 'stockage/stockage.dart';
 class Cotifam {
   Cotifam(
     Stockage stockage, {
-    this.fichiers = const FichiersTelephone(),
+    this.exterieur = const ExterieurTelephone(),
+    Notifications? notifications,
     DateTime Function()? horloge,
-  }) : registre = Registre(stockage, horloge: horloge);
+  }) : registre = Registre(stockage, horloge: horloge) {
+    avis = GestionAvis(registre, notifications ?? NotificationsTelephone());
+  }
 
-  final Fichiers fichiers;
+  final Exterieur exterieur;
   final Registre registre;
+  late final GestionAvis avis;
   late final cotisations = GestionCotisations(registre);
   late final famille = GestionFamille(registre, cotisations);
   late final caisse = GestionCaisse(registre);
   late final cagnottes = GestionCagnottes(registre, caisse);
-  late final sauvegarde = GestionSauvegarde(registre, cotisations, fichiers);
+  late final sauvegarde = GestionSauvegarde(registre, cotisations, exterieur);
 
   Bilan get bilan => Bilan(registre.donnees, registre.aujourdhui);
 

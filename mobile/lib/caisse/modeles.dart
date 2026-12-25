@@ -30,7 +30,7 @@ class Periode {
   /// `de décembre 2026`, `d’avril à juin 2027`, `de l’année 2027`.
   String get nomApresDe {
     if (nom.startsWith('année')) return 'de l’$nom';
-    return 'aeiou'.contains(nom[0]) ? 'd’$nom' : 'de $nom';
+    return avecDe(nom);
   }
 }
 

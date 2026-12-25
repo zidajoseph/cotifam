@@ -12,11 +12,11 @@ import 'outils.dart';
 void main() {
   final fabrique = databaseFactoryFfiNoIsolate;
   late Directory dossier;
-  late FichiersTest fichiers;
+  late ExterieurTest exterieur;
 
   Future<Telephone> telephone(String nom) => Telephone.ouvrir(
     chemin: '${dossier.path}/$nom.db',
-    fichiers: fichiers,
+    exterieur: exterieur,
     maintenant: DateTime(2026, 12, 1, 9),
   );
 
@@ -41,7 +41,7 @@ void main() {
 
   setUp(() async {
     dossier = await dossierTemporaire();
-    fichiers = FichiersTest();
+    exterieur = ExterieurTest();
   });
 
   for (final motDePasse in [null, 'karité-2026']) {
@@ -53,7 +53,7 @@ void main() {
         await ancien.app.sauvegarde.sauvegarder(motDePasse: motDePasse),
         true,
       );
-      final fichier = fichiers.octets!;
+      final fichier = exterieur.octets!;
       expect(sauvegardeProtegee(fichier), motDePasse != null);
 
       final nouveau = await telephone('nouveau');
@@ -87,9 +87,9 @@ void main() {
     await creer(t, 'Sawadogo');
     await t.app.sauvegarde.sauvegarder(motDePasse: 'karité-2026');
     final refus = throwsA(isA<MotDePasseRefuse>());
-    await expectLater(t.app.sauvegarde.lire(fichiers.octets!), refus);
+    await expectLater(t.app.sauvegarde.lire(exterieur.octets!), refus);
     await expectLater(
-      t.app.sauvegarde.lire(fichiers.octets!, motDePasse: 'autre-2026'),
+      t.app.sauvegarde.lire(exterieur.octets!, motDePasse: 'autre-2026'),
       refus,
     );
   });
@@ -98,7 +98,7 @@ void main() {
     final t = await telephone('t');
     await creer(t, 'Sawadogo');
     await t.app.sauvegarde.sauvegarder();
-    final bon = fichiers.octets!;
+    final bon = exterieur.octets!;
     final avant = await textes(t);
     Future<void> refuse<E>(Uint8List octets) =>
         expectLater(t.app.sauvegarde.lire(octets), throwsA(isA<E>()));
@@ -169,11 +169,11 @@ void main() {
     );
     expect(await rappel(), true, reason: 'jamais sauvegardé');
 
-    fichiers.accepte = false;
+    exterieur.accepte = false;
     expect(await t.app.sauvegarde.sauvegarder(), false);
     expect(await rappel(), true, reason: 'partage abandonné');
 
-    fichiers.accepte = true;
+    exterieur.accepte = true;
     await t.app.sauvegarde.sauvegarder();
     t.maintenant = t.maintenant.add(const Duration(days: 30));
     expect(await rappel(), false, reason: 'rien de nouveau');

@@ -93,7 +93,7 @@ class _PageDepenseState extends State<PageDepense> {
   }
 
   Future<void> _prendre({required bool appareil}) => tenter(context, () async {
-    final photo = await widget.app.fichiers.photo(appareil: appareil);
+    final photo = await widget.app.exterieur.photo(appareil: appareil);
     if (photo != null && mounted) setState(() => _photo = photo);
   }, echec: 'La photo n’a pas pu être ajoutée.');
 

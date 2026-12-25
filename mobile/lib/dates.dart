@@ -45,3 +45,9 @@ String afficherMois(DateTime mois) =>
 /// Met la première lettre en majuscule.
 String majuscule(String texte) =>
     texte.isEmpty ? texte : texte[0].toUpperCase() + texte.substring(1);
+
+/// `de Boukary`, `d’Aminata`.
+String avecDe(String nom) =>
+    RegExp('^[aeiouyàâéèêëîïôœùûh]', caseSensitive: false).hasMatch(nom)
+    ? 'd’$nom'
+    : 'de $nom';
