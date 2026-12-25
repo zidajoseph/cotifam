@@ -1,12 +1,12 @@
-import 'package:cotifa/main.dart';
+import 'package:cotifam/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets("l'accueil présente Cotifa et la version", (tester) async {
-    await tester.pumpWidget(const CotifaApp());
+  testWidgets("l'accueil présente Cotifam et la version", (tester) async {
+    await tester.pumpWidget(const CotifamApp());
 
-    expect(find.text('Cotifa'), findsOneWidget);
+    expect(find.text('Cotifam'), findsOneWidget);
     expect(find.text('Version de test locale'), findsOneWidget);
     await expectLater(tester, meetsGuideline(textContrastGuideline));
   });
@@ -20,7 +20,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    await tester.pumpWidget(const CotifaApp());
+    await tester.pumpWidget(const CotifamApp());
 
     expect(tester.takeException(), isNull);
   });

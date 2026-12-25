@@ -4,18 +4,18 @@ import 'accueil/page_accueil.dart';
 import 'theme.dart';
 
 void main() {
-  runApp(const CotifaApp());
+  runApp(const CotifamApp());
 }
 
-class CotifaApp extends StatelessWidget {
-  const CotifaApp({super.key});
+class CotifamApp extends StatelessWidget {
+  const CotifamApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Cotifa',
+      title: 'Cotifam',
       debugShowCheckedModeBanner: false,
-      theme: themeCotifa(),
+      theme: themeCotifam(),
       home: const PageAccueil(),
     );
   }

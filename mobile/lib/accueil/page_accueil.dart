@@ -30,7 +30,7 @@ class PageAccueil extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Cotifa',
+                            'Cotifam',
                             style: textes.displayMedium?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,

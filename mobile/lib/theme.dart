@@ -10,7 +10,7 @@ abstract final class Couleurs {
   static const vert = Color(0xFF0F5E5A);
 }
 
-ThemeData themeCotifa() {
+ThemeData themeCotifam() {
   return ThemeData(
     colorScheme: ColorScheme.fromSeed(
       seedColor: Couleurs.bordeaux,

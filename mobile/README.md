@@ -1,4 +1,4 @@
-# Application mobile Cotifa
+# Application mobile Cotifam
 
 Application Flutter, Android d'abord, iPhone ensuite. La version de Flutter à utiliser est indiquée dans `../.github/scripts/installer-flutter.sh`.
 

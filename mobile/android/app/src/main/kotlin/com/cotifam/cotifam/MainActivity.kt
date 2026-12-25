@@ -1,4 +1,4 @@
-package com.cotifa.cotifa
+package com.cotifam.cotifam
 
 import io.flutter.embedding.android.FlutterActivity
 

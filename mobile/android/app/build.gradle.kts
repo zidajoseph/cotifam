@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.cotifa.cotifa"
+    namespace = "com.cotifam.cotifam"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.cotifa.app"
+        applicationId = "com.cotifam.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

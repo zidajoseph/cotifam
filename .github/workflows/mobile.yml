@@ -55,7 +55,7 @@ jobs:
         run: flutter build apk --release --build-number="$NUMERO" --dart-define=VERSION="$NUMERO"
       - uses: actions/upload-artifact@v6
         with:
-          name: cotifa-test-${{ github.run_number }}
+          name: cotifam-test-${{ github.run_number }}
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14

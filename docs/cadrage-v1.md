@@ -7,8 +7,8 @@
 - Premier pays : Burkina Faso. Devise de la caisse : FCFA (XOF).
 - Application mobile pour l'administrateur, le trésorier et les membres.
 - Le lien de visite ouvre une page web de consultation, sans installation.
-- Cotifa ne détient jamais d'argent. La famille choisit une personne qui garde les fonds et donne ses numéros de dépôt.
-- La famille continue d'échanger sur WhatsApp. Cotifa prépare les messages et les images, une personne les envoie.
+- Cotifam ne détient jamais d'argent. La famille choisit une personne qui garde les fonds et donne ses numéros de dépôt.
+- La famille continue d'échanger sur WhatsApp. Cotifam prépare les messages et les images, une personne les envoie.
 
 ## Décisions validées
 
@@ -38,10 +38,10 @@
 
 ## Enregistrement par copie de SMS
 
-1. Le trésorier copie le SMS de dépôt reçu et le colle dans Cotifa. L'application ne lit pas les SMS du téléphone.
-2. Cotifa extrait le montant, le nom, le numéro, la date et la référence.
+1. Le trésorier copie le SMS de dépôt reçu et le colle dans Cotifam. L'application ne lit pas les SMS du téléphone.
+2. Cotifam extrait le montant, le nom, le numéro, la date et la référence.
 3. Le membre est retrouvé par son numéro, sinon par son nom. Si l'expéditeur est inconnu, le trésorier choisit le membre.
-4. Si le numéro n'est lié à personne, Cotifa propose de le retenir pour le membre choisi.
+4. Si le numéro n'est lié à personne, Cotifam propose de le retenir pour le membre choisi.
 5. Le trésorier indique sur lequel de ses numéros l'argent est arrivé.
 6. Le trésorier vérifie, corrige si besoin, puis enregistre.
 
@@ -49,7 +49,7 @@ Règles proposées :
 
 - Un numéro peut être partagé par plusieurs membres. Dans ce cas, le trésorier choisit la personne.
 - Un numéro burkinabè compte 8 chiffres. Un numéro étranger se saisit avec son indicatif.
-- Un membre peut exister sans numéro. Cotifa signale alors le numéro à ajouter.
+- Un membre peut exister sans numéro. Cotifam signale alors le numéro à ajouter.
 - Une référence déjà enregistrée est refusée, pour éviter les doublons.
 - Le solde du compte personnel, s'il figure dans le SMS, n'est pas conservé.
 - Le SMS qui fait foi est celui reçu par le trésorier. Un SMS ou une capture envoyés par un membre restent une déclaration à confirmer.
