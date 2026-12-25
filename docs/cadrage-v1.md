@@ -60,6 +60,7 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 - Base SQLite sur le téléphone. L'historique y est protégé contre la modification et l'effacement.
 - Dépôt public sur GitHub. Aucun secret, vrai numéro ou SMS réel ne doit y figurer.
 - GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
+- Le dernier APK de test est publié sur la page « Releases », à une adresse fixe donnée dans le README.
 - La clé de signature est dans les secrets GitHub, voir `docs/signature.md`. Elle permet d'installer une nouvelle version sans perdre les données.
 - Plus tard : une étiquette de version construira l'application signée et l'enverra en test interne sur Google Play. La mise en production restera manuelle.
 
