@@ -1,0 +1,146 @@
+# Plan de la première version
+
+Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case cochée est codée, testée et livrée dans un APK de test. Les règles et leurs raisons sont dans le [cadrage](cadrage-v1.md).
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1 | Famille, sauvegarde, livraison | En cours : clé de signature et essai sur téléphone |
+| 2 | Cotisations et paiements | À faire |
+| 3 | Dépenses et tableau de bord | À faire |
+| 4 | Cagnottes par événement | À faire |
+| 5 | Partages et rappels | À faire |
+| 6 | Utilisateurs sur le téléphone | À faire |
+| 7 | Famille pilote et Google Play | À faire |
+
+## Étape 1. Famille et protection des données
+
+**Famille**
+
+- [x] Créer la famille sans compte ni connexion
+- [x] Cotisation mensuelle, le même montant pour tous par défaut
+- [x] Option « Cotisation par paliers », activable à la création ou plus tard
+- [x] Membres : ajout, modification, départ, rôles
+- [x] Plusieurs numéros par membre, espacés pendant la saisie et à l'affichage
+- [x] Numéros de dépôt avec leur service
+- [x] Historique que personne ne peut modifier ni effacer
+
+**Protection**
+
+- [x] Sauvegarde dans un fichier, avec mot de passe facultatif
+- [x] Restauration avec aperçu et confirmation
+- [x] Rappel de sauvegarde
+- [x] APK de test à une adresse fixe
+- [ ] Clé de signature dans les secrets GitHub ([guide](signature.md))
+- [ ] Essai sur un vrai téléphone : partage, restauration, mise à jour sans désinstaller
+
+## Étape 2. Cotisations et paiements
+
+**2.1 Périodes et échéances**
+
+- [ ] Cotisation tous les 1, 3, 6 ou 12 mois. Mensuelle par défaut, avec un mois de départ
+- [ ] Échéance au jour choisi (1 à 28) du dernier mois de la période, sinon à son dernier jour
+- [ ] Montant dû figé au début de chaque période
+- [ ] Nouveau montant, palier ou rythme appliqué à la période suivante
+
+**2.2 Paiements**
+
+- [ ] Saisie à la main : membre, montant, date, espèces ou numéro de dépôt, référence
+- [ ] La période la plus ancienne est soldée d'abord, le surplus devient une avance
+- [ ] Référence déjà enregistrée refusée
+- [ ] Correction avec motif, l'ancienne ligne reste visible
+- [ ] Autre devise : montant reçu en FCFA, montant d'origine noté à côté
+
+**2.3 SMS collé**
+
+- [ ] Montant, nom, numéro, date et référence extraits du texte
+- [ ] Membre reconnu par son numéro, sinon par son nom. Choix à la main si plusieurs personnes conviennent
+- [ ] Numéro inconnu proposé à l'enregistrement
+- [ ] Vérification avant d'enregistrer. Le solde du compte personnel n'est pas gardé
+
+**2.4 Suivi**
+
+- [ ] État de chacun : à jour, partiel, en retard, en avance, dispensé
+- [ ] Fiche du membre : ce qu'il doit, ce qu'il a payé, période par période
+- [ ] Dispense temporaire avec motif
+- [ ] Reprise d'une caisse existante : solde de départ, retards et avances déjà connus
+
+**2.5 Reçus**
+
+- [ ] Reçu nominatif et reçu anonyme sans montant, en image, partage facultatif
+
+*Fini quand :* une famille test sur 6 mois, avec avance, retard, dispense et correction, donne les bons soldes.
+
+## Étape 3. Dépenses et tableau de bord
+
+- [ ] Dépense : montant, motif, bénéficiaire, date, numéro utilisé
+- [ ] Photo du justificatif, incluse dans la sauvegarde
+- [ ] Frais de retrait
+- [ ] Avertissement si la dépense dépasse le solde
+- [ ] Correction avec motif
+- [ ] Accueil : solde, reçu et dépensé, à jour et en retard, dernières opérations
+- [ ] Solde de chaque numéro de dépôt et des espèces
+
+*Fini quand :* le solde affiché est toujours égal à la somme des opérations.
+
+## Étape 4. Cagnottes par événement
+
+- [ ] Événements prédéfinis : mariage, dot, naissance ou baptême, décès, maladie, scolarité, fête, voyage ou pèlerinage, travaux, aide d'urgence
+- [ ] Événements ajoutés, renommés ou masqués par la famille
+- [ ] Création : titre, personne concernée, objectif et date limite facultatifs, participants
+- [ ] Participation libre, à montant fixe ou par palier
+- [ ] Paiements à la main ou par SMS, contributeurs hors de la famille
+- [ ] Dépenses avec justificatif, comptées à part de la caisse commune
+- [ ] Progression, participants, relance de ceux qui restent
+- [ ] Clôture : reste remis à la personne ou versé dans la caisse, bilan à partager
+- [ ] Réouverture, notée dans l'historique
+
+*Fini quand :* une cagnotte va de la création à la clôture sans fausser la caisse commune.
+
+## Étape 5. Partages et rappels
+
+- [ ] Tableau pour le groupe, sans noms, en image ou PDF
+- [ ] Tableau pour les responsables, avec le détail par membre
+- [ ] Rappel personnel déjà rédigé : nom, montant, numéros de dépôt. Un appui ouvre la conversation WhatsApp
+- [ ] Message général pour le groupe, sans nom de retardataire
+- [ ] Notification à la personne qui garde la caisse, avant et après l'échéance
+
+*Fini quand :* les images se lisent bien dans WhatsApp et chaque lien ouvre la bonne personne.
+
+## Étape 6. Utilisateurs sur le téléphone
+
+- [ ] Facultatif : sans utilisateur créé, l'application s'ouvre directement
+- [ ] Un code par utilisateur, lié à un membre
+- [ ] Droits de l'administrateur, du trésorier et du membre, vérifiés aussi hors des écrans
+- [ ] L'historique indique l'utilisateur qui a agi
+- [ ] Verrouillage automatique, attente après plusieurs erreurs
+- [ ] Code oublié : remplacement par un administrateur, code de secours pour le dernier
+
+| | Administrateur | Trésorier | Membre |
+|---|---|---|---|
+| Consulter | oui | oui | oui |
+| Membres, rôles, cotisation | oui | non | non |
+| Paiements, dépenses, cagnottes, reçus | non | oui | non |
+| Partages, rappels, export | oui | oui | non |
+| Restauration, utilisateurs | oui | non | non |
+
+Une personne peut avoir les deux rôles.
+
+*Fini quand :* chaque droit de ce tableau est vérifié par un test.
+
+## Étape 7. Famille pilote et Google Play
+
+- [ ] Essai par une vraie famille pendant au moins une échéance, puis corrections
+- [ ] Icône, textes de la fiche, politique de confidentialité
+- [ ] Version signée construite par GitHub, envoyée en test interne
+- [ ] Mise en production, déclenchée à la main
+
+## Après la première version, avec un serveur
+
+Lien de visite, application côté membre, déclaration de paiement, rappels reçus par les membres, plusieurs téléphones pour une même famille. Ensuite : votes, prêts, bilan annuel, iPhone.
+
+## Contrôles à chaque étape
+
+1. Format, analyse et tests, sur chaque envoi.
+2. Mise à niveau testée depuis chaque ancienne version de la base, avec des données.
+3. Petit écran, grands caractères et contraste vérifiés sur les nouveaux écrans.
+4. Essai sur un vrai téléphone avant de fusionner.

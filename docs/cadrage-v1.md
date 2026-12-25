@@ -6,18 +6,46 @@
 
 - Premier pays : Burkina Faso. Devise de la caisse : FCFA (XOF).
 - Application mobile pour l'administrateur, le trésorier et les membres.
-- Le lien de visite ouvre une page web de consultation, sans installation.
+- Première version sans serveur : les données restent sur le téléphone de la personne qui gère la famille.
 - Cotifam ne détient jamais d'argent. La famille choisit une personne qui garde les fonds et donne ses numéros de dépôt.
 - La famille continue d'échanger sur WhatsApp. Cotifam prépare les messages et les images, une personne les envoie.
 
+## Données en local
+
+La première version fonctionne sans serveur et sans connexion.
+
+- Aucun compte n'est obligatoire. Un compte facultatif pourra être créé dans l'application, avec un contrôle fait sur le téléphone.
+- Un serveur viendra plus tard. Les données portent déjà des identifiants uniques et l'application passe par une interface de stockage remplaçable.
+
+Conséquences, tant qu'il n'y a pas de serveur :
+
+- Un seul téléphone tient la caisse. Un autre téléphone ne voit pas ses données.
+- La famille est informée par les images, PDF, rappels et reçus partagés sur WhatsApp.
+- Attendent le serveur : le lien de visite, la vue des membres sur leur propre téléphone, leurs déclarations de paiement et les rappels reçus dans leur application.
+- La perte du téléphone fait perdre les données, d'où la sauvegarde ci-dessous.
+
+### Sauvegarde
+
+- Un seul fichier contient toute la famille et son historique. Il part par le menu de partage, par exemple vers Google Drive.
+- Un mot de passe facultatif chiffre le fichier. Perdu, il ne se retrouve pas.
+- La restauration montre d'abord la famille, la date et le nombre de membres. Un fichier abîmé ou trop récent est refusé, et les données en place ne changent pas.
+- Une restauration est inscrite dans l'historique.
+- Cotifam rappelle de sauvegarder si la famille ne l'a jamais été, ou si des données ont changé et que la dernière sauvegarde a plus de 7 jours.
+- La copie automatique d'Android est désactivée : les données ne quittent le téléphone que sur décision de la personne.
+
 ## Décisions validées
+
+Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 
 | Sujet | Décision |
 |---|---|
 | Rappels | Automatiques dans l'application. L'administrateur ou le trésorier peut les partager sur WhatsApp. |
 | Rappel personnalisé | Un message déjà rédigé par membre en retard, pour ne pas écrire à chacun à la main. |
 | Membres sans compte | Le trésorier les gère. Ils consultent la caisse par le lien de visite. |
-| Cotisations | Mensuelles ou ponctuelles, à montant fixe, libre ou par paliers (A, B, C). Le trésorier attribue le palier, aucun salaire n'est demandé. |
+| Cotisations | Mensuelles, avec le même montant pour tous par défaut. La famille peut activer des paliers (A, B, C), attribués à chacun sans demander de salaire. |
+| Rythme | Tous les 1, 3, 6 ou 12 mois. Le montant est celui de la période entière. L'échéance est le jour choisi du dernier mois, sinon son dernier jour. |
+| Cagnottes | Comptées à part de la caisse commune, avec une liste d'événements que la famille peut compléter. À la clôture, le reste est remis à la personne concernée ou versé dans la caisse. |
+| Utilisateurs | Facultatifs. Plusieurs personnes peuvent partager le téléphone, chacune avec son code et ses droits. |
 | Tableau partagé | Deux versions : groupe (totaux, sans noms) et responsables (détail par membre). Image ou PDF. |
 | Historique | Une opération se corrige, elle ne se supprime pas. L'auteur et la date restent visibles. |
 | Déclaration | Le membre déclare avec une capture, le trésorier confirme, le reçu est créé. |
@@ -32,8 +60,11 @@
 ## Technique
 
 - Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.
+- Base SQLite sur le téléphone. L'historique y est protégé contre la modification et l'effacement.
 - Dépôt public sur GitHub. Aucun secret, vrai numéro ou SMS réel ne doit y figurer.
 - GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
+- Le dernier APK de test est publié sur la page « Releases », à une adresse fixe donnée dans le README.
+- La clé de signature est dans les secrets GitHub, voir `docs/signature.md`. Elle permet d'installer une nouvelle version sans perdre les données.
 - Plus tard : une étiquette de version construira l'application signée et l'enverra en test interne sur Google Play. La mise en production restera manuelle.
 
 ## Enregistrement par copie de SMS
@@ -64,7 +95,6 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 - Les montants reçus sont suivis par numéro de dépôt, pour faciliter les vérifications.
 - Le reçu anonyme n'indique pas le montant, car celui-ci peut trahir le palier, donc la personne.
 - Le lien de visite ne montre aucun nom de retardataire et peut être désactivé.
-- Les cagnottes simples par événement entrent dans la première version, comptées à part de la caisse commune.
 
 ## Plus tard
 
