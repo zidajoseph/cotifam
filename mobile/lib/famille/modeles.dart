@@ -37,6 +37,10 @@ class Membre {
     this.tresorier = false,
     this.numeros = const [],
     this.partiLe,
+    this.cotiseDepuis,
+    this.report = 0,
+    this.dispenseJusqua,
+    this.dispenseMotif,
   });
 
   final String id;
@@ -49,7 +53,20 @@ class Membre {
   /// Date de départ. Un membre parti reste dans la base, pour l'historique.
   final DateTime? partiLe;
 
+  /// Jour à partir duquel ce membre cotise, ou `null` depuis le début.
+  final DateTime? cotiseDepuis;
+
+  /// Situation avant Cotifam : positif s'il avait de l'avance, négatif s'il
+  /// avait du retard.
+  final int report;
+
+  /// Les périodes qui commencent avant ce jour sont dispensées.
+  final DateTime? dispenseJusqua;
+  final String? dispenseMotif;
+
   bool get actif => partiLe == null;
+
+  String get prenom => nom.split(' ').first;
 
   Membre copie({
     String? nom,
@@ -58,6 +75,7 @@ class Membre {
     bool? tresorier,
     List<Numero>? numeros,
     DateTime? partiLe,
+    int? report,
   }) => Membre(
     id: id,
     nom: nom ?? this.nom,
@@ -66,6 +84,24 @@ class Membre {
     tresorier: tresorier ?? this.tresorier,
     numeros: numeros ?? this.numeros,
     partiLe: partiLe ?? this.partiLe,
+    cotiseDepuis: cotiseDepuis,
+    report: report ?? this.report,
+    dispenseJusqua: dispenseJusqua,
+    dispenseMotif: dispenseMotif,
+  );
+
+  Membre avecDispense(DateTime? jusqua, String? motif) => Membre(
+    id: id,
+    nom: nom,
+    palier: palier,
+    admin: admin,
+    tresorier: tresorier,
+    numeros: numeros,
+    partiLe: partiLe,
+    cotiseDepuis: cotiseDepuis,
+    report: report,
+    dispenseJusqua: jusqua,
+    dispenseMotif: motif,
   );
 }
 
@@ -76,6 +112,9 @@ class Famille {
     required this.moi,
     required this.paliers,
     required this.membres,
+    required this.premierMois,
+    this.rythme = 1,
+    this.jourEcheance,
   });
 
   final String id;
@@ -84,7 +123,7 @@ class Famille {
   /// Identifiant du membre qui utilise ce téléphone.
   final String moi;
 
-  /// Montant mensuel en FCFA de chaque palier. Quand tout le monde cotise la
+  /// Montant en FCFA de chaque palier, pour une période entière. Quand tout le monde cotise la
   /// même somme, il n'y a qu'un palier et les écrans n'en parlent pas.
   final Map<String, int> paliers;
 
@@ -92,7 +131,21 @@ class Famille {
 
   final List<Membre> membres;
 
+  /// Premier jour du premier mois de cotisation.
+  final DateTime premierMois;
+
+  /// Nombre de mois d'une période : 1, 3, 6 ou 12.
+  final int rythme;
+
+  /// Jour limite dans le dernier mois de la période, de 1 à 28, ou `null`
+  /// pour le dernier jour.
+  final int? jourEcheance;
+
   List<Membre> get actifs => membres.where((m) => m.actif).toList();
+
+  Membre membre(String id) => membres.firstWhere((m) => m.id == id);
+
+  Membre? get tresorier => actifs.where((m) => m.tresorier).firstOrNull;
 
   Famille copie({Map<String, int>? paliers, List<Membre>? membres}) => Famille(
     id: id,
@@ -100,6 +153,24 @@ class Famille {
     moi: moi,
     paliers: paliers ?? this.paliers,
     membres: membres ?? this.membres,
+    premierMois: premierMois,
+    rythme: rythme,
+    jourEcheance: jourEcheance,
+  );
+
+  Famille avecCalendrier({
+    required DateTime premierMois,
+    required int rythme,
+    required int? jourEcheance,
+  }) => Famille(
+    id: id,
+    nom: nom,
+    moi: moi,
+    paliers: paliers,
+    membres: membres,
+    premierMois: premierMois,
+    rythme: rythme,
+    jourEcheance: jourEcheance,
   );
 }
 
@@ -122,11 +193,5 @@ String espacerMilliers(String texte) => texte
     .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u00a0');
 
 /// `10000` devient `10 000 F`.
-String afficherMontant(int montant) => '${espacerMilliers('$montant')}\u00a0F';
-
-String afficherDate(DateTime date) {
-  final d = date.toLocal();
-  String deux(int n) => n.toString().padLeft(2, '0');
-  return '${deux(d.day)}/${deux(d.month)}/${d.year} à '
-      '${deux(d.hour)}:${deux(d.minute)}';
-}
+String afficherMontant(int montant) =>
+    '${montant < 0 ? '-' : ''}${espacerMilliers('$montant')}\u00a0F';

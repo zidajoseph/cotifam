@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../famille/modeles.dart';
+import 'donnees.dart';
 
 /// Le fichier n'est pas une sauvegarde de Cotifam, ou il est abîmé.
 class SauvegardeIllisible implements Exception {
@@ -19,11 +20,14 @@ typedef EtatSauvegarde = ({DateTime? derniere, bool change});
 /// tard peut-être un serveur : les écrans ne voient que cette interface.
 abstract interface class Stockage {
   /// Rend `null` tant qu'aucune famille n'est créée.
-  Future<Famille?> charger();
+  Future<Donnees?> charger();
 
-  /// Enregistre la famille et ajoute les lignes d'historique, en une seule
-  /// fois : tout passe, ou rien ne change.
-  Future<void> enregistrer(Famille famille, List<Entree> entrees);
+  /// Écrit le changement et ses lignes d'historique en une seule fois : tout passe, ou rien ne
+  /// change.
+  Future<void> enregistrer(Changement changement, List<Entree> entrees);
+
+  /// Rend `null` si la photo n'existe pas.
+  Future<Uint8List?> lirePhoto(String id);
 
   /// Historique, du plus récent au plus ancien.
   Future<List<Entree>> historique(String familleId);

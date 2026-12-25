@@ -1,42 +1,47 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'accueil/page_accueil.dart';
-import 'famille/gestion_famille.dart';
-import 'famille/page_famille.dart';
-import 'sauvegarde/fichiers.dart';
-import 'sauvegarde/gestion_sauvegarde.dart';
+import 'accueil/page_principale.dart';
+import 'cotifam.dart';
 import 'stockage/stockage_sqlite.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final stockage = await StockageSqlite.ouvrir();
-  final gestion = GestionFamille(stockage);
-  await gestion.charger();
-  runApp(
-    CotifamApp(
-      gestion: gestion,
-      sauvegarde: GestionSauvegarde(
-        stockage,
-        gestion,
-        const FichiersTelephone(),
-      ),
-    ),
-  );
+  final app = Cotifam(await StockageSqlite.ouvrir());
+  await app.ouvrir();
+  runApp(CotifamApp(app: app));
 }
 
-class CotifamApp extends StatelessWidget {
-  const CotifamApp({
-    super.key,
-    required this.gestion,
-    required this.sauvegarde,
-  });
+class CotifamApp extends StatefulWidget {
+  const CotifamApp({super.key, required this.app});
 
-  final GestionFamille gestion;
-  final GestionSauvegarde sauvegarde;
+  final Cotifam app;
+
+  @override
+  State<CotifamApp> createState() => _CotifamAppState();
+}
+
+class _CotifamAppState extends State<CotifamApp> {
+  // L'application peut rester ouverte des jours : au retour, une nouvelle
+  // période a pu commencer.
+  late final _veille = AppLifecycleListener(onResume: widget.app.ouvrir);
+
+  @override
+  void initState() {
+    super.initState();
+    _veille;
+  }
+
+  @override
+  void dispose() {
+    _veille.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final app = widget.app;
     return MaterialApp(
       title: 'Cotifam',
       debugShowCheckedModeBanner: false,
@@ -45,10 +50,10 @@ class CotifamApp extends StatelessWidget {
       supportedLocales: const [Locale('fr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: ListenableBuilder(
-        listenable: gestion,
-        builder: (context, _) => gestion.famille == null
-            ? PageAccueil(gestion: gestion, sauvegarde: sauvegarde)
-            : PageFamille(gestion: gestion, sauvegarde: sauvegarde),
+        listenable: app.registre,
+        builder: (context, _) => app.registre.donneesOuNul == null
+            ? PageAccueil(app: app)
+            : PagePrincipale(app: app),
       ),
     );
   }

@@ -5,8 +5,8 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Famille, sauvegarde, livraison | En cours : clé de signature et essai sur téléphone |
-| 2 | Cotisations et paiements | À faire |
-| 3 | Dépenses et tableau de bord | À faire |
+| 2 | Cotisations et paiements | Fait, sauf vrais formats de SMS et essai sur téléphone |
+| 3 | Dépenses et tableau de bord | Fait, à essayer sur téléphone |
 | 4 | Cagnottes par événement | À faire |
 | 5 | Partages et rappels | À faire |
 | 6 | Utilisateurs sur le téléphone | À faire |
@@ -37,48 +37,49 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 
 **2.1 Périodes et échéances**
 
-- [ ] Cotisation tous les 1, 3, 6 ou 12 mois. Mensuelle par défaut, avec un mois de départ
-- [ ] Échéance au jour choisi (1 à 28) du dernier mois de la période, sinon à son dernier jour
-- [ ] Montant dû figé au début de chaque période
-- [ ] Nouveau montant, palier ou rythme appliqué à la période suivante
+- [x] Cotisation tous les 1, 3, 6 ou 12 mois. Mensuelle par défaut, avec un mois de départ
+- [x] Échéance au jour choisi (1 à 28) du dernier mois de la période, sinon à son dernier jour
+- [x] Montant dû figé au début de chaque période
+- [x] Nouveau montant, palier ou rythme appliqué à la période suivante. Les montants peuvent aussi valoir dès la période en cours
 
 **2.2 Paiements**
 
-- [ ] Saisie à la main : membre, montant, date, espèces ou numéro de dépôt, référence
-- [ ] La période la plus ancienne est soldée d'abord, le surplus devient une avance
-- [ ] Référence déjà enregistrée refusée
-- [ ] Correction avec motif, l'ancienne ligne reste visible
-- [ ] Autre devise : montant reçu en FCFA, montant d'origine noté à côté
+- [x] Saisie à la main : membre, montant, date, espèces ou numéro de dépôt, référence
+- [x] La période la plus ancienne est soldée d'abord, le surplus devient une avance
+- [x] Référence déjà enregistrée refusée
+- [x] Correction avec motif, l'ancienne ligne reste visible
+- [x] Autre devise : montant reçu en FCFA, montant d'origine noté à côté
 
 **2.3 SMS collé**
 
-- [ ] Montant, nom, numéro, date et référence extraits du texte
-- [ ] Membre reconnu par son numéro, sinon par son nom. Choix à la main si plusieurs personnes conviennent
-- [ ] Numéro inconnu proposé à l'enregistrement
-- [ ] Vérification avant d'enregistrer. Le solde du compte personnel n'est pas gardé
+- [x] Montant, nom, numéro, date et référence extraits du texte
+- [x] Membre reconnu par son numéro, sinon par son nom. Choix à la main si plusieurs personnes conviennent
+- [x] Numéro inconnu proposé à l'enregistrement
+- [x] Vérification avant d'enregistrer. Le solde du compte personnel n'est pas gardé
+- [ ] Vrais formats des opérateurs : exemples anonymisés à collecter
 
 **2.4 Suivi**
 
-- [ ] État de chacun : à jour, partiel, en retard, en avance, dispensé
-- [ ] Fiche du membre : ce qu'il doit, ce qu'il a payé, période par période
-- [ ] Dispense temporaire avec motif
-- [ ] Reprise d'une caisse existante : solde de départ, retards et avances déjà connus
+- [x] État de chacun : à jour, partiel, en retard, en avance, dispensé
+- [x] Fiche du membre : ce qu'il doit, ce qu'il a payé, période par période
+- [x] Dispense temporaire avec motif
+- [x] Reprise d'une caisse existante : solde de départ, retards et avances déjà connus
 
 **2.5 Reçus**
 
-- [ ] Reçu nominatif et reçu anonyme sans montant, en image, partage facultatif
+- [x] Reçu nominatif et reçu anonyme sans montant, en image, partage facultatif
 
 *Fini quand :* une famille test sur 6 mois, avec avance, retard, dispense et correction, donne les bons soldes.
 
 ## Étape 3. Dépenses et tableau de bord
 
-- [ ] Dépense : montant, motif, bénéficiaire, date, numéro utilisé
-- [ ] Photo du justificatif, incluse dans la sauvegarde
-- [ ] Frais de retrait
-- [ ] Avertissement si la dépense dépasse le solde
-- [ ] Correction avec motif
-- [ ] Accueil : solde, reçu et dépensé, à jour et en retard, dernières opérations
-- [ ] Solde de chaque numéro de dépôt et des espèces
+- [x] Dépense : montant, motif, bénéficiaire, date, numéro utilisé
+- [x] Photo du justificatif, incluse dans la sauvegarde
+- [x] Frais de retrait, retrait en espèces et passage d'un numéro à l'autre
+- [x] Avertissement si la dépense dépasse le solde
+- [x] Correction avec motif
+- [x] Accueil : solde, reçu et dépensé, à jour et en retard, dernières opérations
+- [x] Solde de chaque numéro de dépôt et des espèces
 
 *Fini quand :* le solde affiché est toujours égal à la somme des opérations.
 

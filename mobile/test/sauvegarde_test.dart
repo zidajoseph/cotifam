@@ -1,59 +1,33 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:cotifam/famille/gestion_famille.dart';
 import 'package:cotifam/famille/modeles.dart';
 import 'package:cotifam/sauvegarde/fichier_sauvegarde.dart';
-import 'package:cotifam/sauvegarde/gestion_sauvegarde.dart';
 import 'package:cotifam/stockage/stockage.dart';
-import 'package:cotifam/stockage/stockage_sqlite.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import 'stockage_memoire.dart';
-
-typedef Telephone = ({
-  StockageSqlite stockage,
-  GestionFamille gestion,
-  GestionSauvegarde sauvegarde,
-});
+import 'outils.dart';
 
 void main() {
-  sqfliteFfiInit();
   final fabrique = databaseFactoryFfiNoIsolate;
   late Directory dossier;
   late FichiersTest fichiers;
-  late DateTime maintenant;
-  final ouverts = <StockageSqlite>[];
 
-  Future<Telephone> telephone(String nom) async {
-    final stockage = await StockageSqlite.ouvrir(
-      fabrique: fabrique,
-      chemin: '${dossier.path}/$nom.db',
-    );
-    ouverts.add(stockage);
-    final gestion = GestionFamille(stockage, horloge: () => maintenant);
-    await gestion.charger();
-    return (
-      stockage: stockage,
-      gestion: gestion,
-      sauvegarde: GestionSauvegarde(
-        stockage,
-        gestion,
-        fichiers,
-        horloge: () => maintenant,
-      ),
-    );
-  }
+  Future<Telephone> telephone(String nom) => Telephone.ouvrir(
+    chemin: '${dossier.path}/$nom.db',
+    fichiers: fichiers,
+    maintenant: DateTime(2026, 12, 1, 9),
+  );
 
   Future<void> creer(Telephone t, String nom) async {
-    await t.gestion.creer(
+    await t.app.famille.creer(
       nom: nom,
       monNom: 'Aminata',
       jeGardeLaCaisse: true,
       paliers: {'A': 10000, 'B': 5000, 'C': 2000},
     );
-    await t.gestion.enregistrerMembre(
+    await t.app.famille.enregistrerMembre(
       Membre(
         id: nouvelId(),
         nom: 'Boukary',
@@ -63,22 +37,11 @@ void main() {
     );
   }
 
-  Future<List<String>> textes(Telephone t) async => [
-    for (final e in await t.gestion.historique()) e.texte,
-  ];
+  Future<List<String>> textes(Telephone t) => t.textes();
 
   setUp(() async {
-    dossier = await Directory.systemTemp.createTemp('cotifam');
+    dossier = await dossierTemporaire();
     fichiers = FichiersTest();
-    maintenant = DateTime(2026, 12, 1, 9);
-  });
-
-  tearDown(() async {
-    for (final s in ouverts) {
-      await s.fermer();
-    }
-    ouverts.clear();
-    await dossier.delete(recursive: true);
   });
 
   for (final motDePasse in [null, 'karité-2026']) {
@@ -86,22 +49,25 @@ void main() {
         '${motDePasse == null ? 'sans' : 'avec'} mot de passe', () async {
       final ancien = await telephone('ancien');
       await creer(ancien, 'Sawadogo');
-      expect(await ancien.sauvegarde.sauvegarder(motDePasse: motDePasse), true);
+      expect(
+        await ancien.app.sauvegarde.sauvegarder(motDePasse: motDePasse),
+        true,
+      );
       final fichier = fichiers.octets!;
       expect(sauvegardeProtegee(fichier), motDePasse != null);
 
       final nouveau = await telephone('nouveau');
-      final apercu = await nouveau.sauvegarde.lire(
+      final apercu = await nouveau.app.sauvegarde.lire(
         fichier,
         motDePasse: motDePasse,
       );
       expect(apercu.famille.actifs, hasLength(2));
-      expect(nouveau.gestion.famille, isNull);
+      expect(nouveau.app.registre.donneesOuNul, isNull);
 
-      await nouveau.sauvegarde.restaurer(apercu);
-      expect(nouveau.gestion.famille!.nom, 'Sawadogo');
+      await nouveau.app.sauvegarde.restaurer(apercu);
+      expect(nouveau.app.registre.famille.nom, 'Sawadogo');
       expect(
-        nouveau.gestion.famille!.membres.last.numeros.single.valeur,
+        nouveau.app.registre.famille.membres.last.numeros.single.valeur,
         '70000004',
       );
       expect((await textes(nouveau)).skip(1), await textes(ancien));
@@ -119,11 +85,11 @@ void main() {
   test('un fichier protégé demande le bon mot de passe', () async {
     final t = await telephone('t');
     await creer(t, 'Sawadogo');
-    await t.sauvegarde.sauvegarder(motDePasse: 'karité-2026');
+    await t.app.sauvegarde.sauvegarder(motDePasse: 'karité-2026');
     final refus = throwsA(isA<MotDePasseRefuse>());
-    await expectLater(t.sauvegarde.lire(fichiers.octets!), refus);
+    await expectLater(t.app.sauvegarde.lire(fichiers.octets!), refus);
     await expectLater(
-      t.sauvegarde.lire(fichiers.octets!, motDePasse: 'autre-2026'),
+      t.app.sauvegarde.lire(fichiers.octets!, motDePasse: 'autre-2026'),
       refus,
     );
   });
@@ -131,11 +97,11 @@ void main() {
   test('un fichier abîmé, étranger ou trop récent est refusé', () async {
     final t = await telephone('t');
     await creer(t, 'Sawadogo');
-    await t.sauvegarde.sauvegarder();
+    await t.app.sauvegarde.sauvegarder();
     final bon = fichiers.octets!;
     final avant = await textes(t);
     Future<void> refuse<E>(Uint8List octets) =>
-        expectLater(t.sauvegarde.lire(octets), throwsA(isA<E>()));
+        expectLater(t.app.sauvegarde.lire(octets), throwsA(isA<E>()));
 
     await refuse<SauvegardeIllisible>(Uint8List(0));
     await refuse<SauvegardeIllisible>(Uint8List.fromList(List.filled(99, 1)));
@@ -149,7 +115,7 @@ void main() {
 
     // Bon emballage, mais mauvaise base à l'intérieur.
     Future<Uint8List> emballer(Uint8List base) =>
-        ecrireSauvegarde(Sauvegarde(quand: maintenant, base: base));
+        ecrireSauvegarde(Sauvegarde(quand: DateTime(2026, 12, 1), base: base));
     await refuse<SauvegardeIllisible>(
       await emballer(Uint8List.fromList(List.filled(5000, 65))),
     );
@@ -170,7 +136,7 @@ void main() {
     );
 
     expect(await textes(t), avant);
-    expect(t.gestion.famille!.nom, 'Sawadogo');
+    expect(t.app.registre.famille.nom, 'Sawadogo');
   });
 
   test('un remplacement refusé laisse les données en place', () async {
@@ -180,13 +146,13 @@ void main() {
       t.stockage.remplacer(Uint8List.fromList(List.filled(5000, 65))),
       throwsA(isA<SauvegardeIllisible>()),
     );
-    expect((await t.stockage.charger())!.nom, 'Sawadogo');
+    expect((await t.stockage.charger())!.famille.nom, 'Sawadogo');
     expect(dossier.listSync(), hasLength(1));
   });
 
   test('le rappel suit les changements et le délai', () async {
     final t = await telephone('t');
-    await t.gestion.creer(
+    await t.app.famille.creer(
       nom: 'Kaboré',
       monNom: 'Aminata',
       jeGardeLaCaisse: true,
@@ -194,71 +160,92 @@ void main() {
     );
     Future<bool> rappel() async {
       await pumpEventQueue();
-      return t.sauvegarde.aRappeler;
+      return t.app.sauvegarde.aRappeler;
     }
 
     expect(await rappel(), false, reason: 'personne d’autre à perdre');
-    await t.gestion.enregistrerMembre(
+    await t.app.famille.enregistrerMembre(
       Membre(id: nouvelId(), nom: 'Issa', palier: 'A'),
     );
     expect(await rappel(), true, reason: 'jamais sauvegardé');
 
     fichiers.accepte = false;
-    expect(await t.sauvegarde.sauvegarder(), false);
+    expect(await t.app.sauvegarde.sauvegarder(), false);
     expect(await rappel(), true, reason: 'partage abandonné');
 
     fichiers.accepte = true;
-    await t.sauvegarde.sauvegarder();
-    maintenant = maintenant.add(const Duration(days: 30));
+    await t.app.sauvegarde.sauvegarder();
+    t.maintenant = t.maintenant.add(const Duration(days: 30));
     expect(await rappel(), false, reason: 'rien de nouveau');
 
-    maintenant = DateTime(2026, 12, 3);
-    await t.gestion.changerPaliers({'A': 15000});
+    t.maintenant = DateTime(2026, 12, 3);
+    await t.app.cotisations.regler(
+      paliers: {'A': 15000},
+      premierMois: t.app.registre.famille.premierMois,
+      rythme: 1,
+      jourEcheance: null,
+    );
     expect(await rappel(), false, reason: 'sauvegarde récente');
-    maintenant = DateTime(2026, 12, 9);
+    t.maintenant = DateTime(2026, 12, 9);
     expect(await rappel(), true, reason: 'plus de 7 jours');
   });
 
-  test('une base de la version 1 garde ses données', () async {
-    // Copie figée de la première base livrée : ne pas la modifier.
-    final v1 = await fabrique.openDatabase('${dossier.path}/v1.db');
-    for (final ordre in [
-      'CREATE TABLE famille (id TEXT PRIMARY KEY, nom TEXT NOT NULL, '
-          'moi TEXT NOT NULL)',
-      'CREATE TABLE palier (famille_id TEXT NOT NULL REFERENCES famille(id), '
-          'code TEXT NOT NULL, montant INTEGER NOT NULL CHECK (montant >= 0), '
-          'PRIMARY KEY (famille_id, code))',
-      'CREATE TABLE membre (id TEXT PRIMARY KEY, famille_id TEXT NOT NULL '
-          'REFERENCES famille(id), nom TEXT NOT NULL, palier TEXT NOT NULL, '
-          'admin INTEGER NOT NULL, tresorier INTEGER NOT NULL, parti_le TEXT)',
-      'CREATE TABLE numero (membre_id TEXT NOT NULL REFERENCES membre(id), '
-          'rang INTEGER NOT NULL, valeur TEXT NOT NULL, service TEXT, '
-          'PRIMARY KEY (membre_id, valeur))',
-      'CREATE TABLE historique (numero INTEGER PRIMARY KEY AUTOINCREMENT, '
-          'famille_id TEXT NOT NULL REFERENCES famille(id), '
-          'quand TEXT NOT NULL, auteur TEXT NOT NULL, texte TEXT NOT NULL)',
-      'CREATE TRIGGER historique_update BEFORE UPDATE ON historique '
-          "BEGIN SELECT RAISE(ABORT, 'historique non modifiable'); END",
-      'CREATE TRIGGER historique_delete BEFORE DELETE ON historique '
-          "BEGIN SELECT RAISE(ABORT, 'historique non modifiable'); END",
-      "INSERT INTO famille VALUES ('f', 'Traoré', 'm')",
-      "INSERT INTO palier VALUES ('f', 'A', 7500)",
-      "INSERT INTO membre VALUES ('m', 'f', 'Fatou', 'A', 1, 1, NULL)",
-      "INSERT INTO numero VALUES ('m', 0, '76000001', 'Orange Money')",
-      'INSERT INTO historique (famille_id, quand, auteur, texte) VALUES '
-          "('f', '2026-12-25T10:00:00.000Z', 'Fatou', 'Famille créée')",
-      'PRAGMA user_version = 1',
-    ]) {
-      await v1.execute(ordre);
-    }
-    await v1.close();
+  for (final version in [1, 2]) {
+    test('une base de la version $version garde ses données', () async {
+      // Copie figée des bases livrées : ne pas la modifier.
+      final ancienne = await fabrique.openDatabase('${dossier.path}/v.db');
+      for (final ordre in [
+        'CREATE TABLE famille (id TEXT PRIMARY KEY, nom TEXT NOT NULL, '
+            'moi TEXT NOT NULL)',
+        'CREATE TABLE palier (famille_id TEXT NOT NULL REFERENCES famille(id), '
+            'code TEXT NOT NULL, montant INTEGER NOT NULL CHECK (montant >= 0), '
+            'PRIMARY KEY (famille_id, code))',
+        'CREATE TABLE membre (id TEXT PRIMARY KEY, famille_id TEXT NOT NULL '
+            'REFERENCES famille(id), nom TEXT NOT NULL, palier TEXT NOT NULL, '
+            'admin INTEGER NOT NULL, tresorier INTEGER NOT NULL, parti_le TEXT)',
+        'CREATE TABLE numero (membre_id TEXT NOT NULL REFERENCES membre(id), '
+            'rang INTEGER NOT NULL, valeur TEXT NOT NULL, service TEXT, '
+            'PRIMARY KEY (membre_id, valeur))',
+        'CREATE TABLE historique (numero INTEGER PRIMARY KEY AUTOINCREMENT, '
+            'famille_id TEXT NOT NULL REFERENCES famille(id), '
+            'quand TEXT NOT NULL, auteur TEXT NOT NULL, texte TEXT NOT NULL)',
+        'CREATE TRIGGER historique_update BEFORE UPDATE ON historique '
+            "BEGIN SELECT RAISE(ABORT, 'historique non modifiable'); END",
+        'CREATE TRIGGER historique_delete BEFORE DELETE ON historique '
+            "BEGIN SELECT RAISE(ABORT, 'historique non modifiable'); END",
+        "INSERT INTO famille VALUES ('f', 'Traoré', 'm')",
+        "INSERT INTO palier VALUES ('f', 'A', 7500)",
+        "INSERT INTO membre VALUES ('m', 'f', 'Fatou', 'A', 1, 1, NULL)",
+        "INSERT INTO numero VALUES ('m', 0, '76000001', 'Orange Money')",
+        'INSERT INTO historique (famille_id, quand, auteur, texte) VALUES '
+            "('f', '2026-12-25T10:00:00.000Z', 'Fatou', 'Famille créée')",
+        if (version == 2) ...[
+          'CREATE TABLE sauvegarde (famille_id TEXT PRIMARY KEY '
+              'REFERENCES famille(id), quand TEXT NOT NULL, '
+              'historique_numero INTEGER NOT NULL)',
+          "INSERT INTO sauvegarde VALUES ('f', '2026-12-25T10:00:00.000Z', 1)",
+        ],
+        'PRAGMA user_version = $version',
+      ]) {
+        await ancienne.execute(ordre);
+      }
+      await ancienne.close();
 
-    final t = await telephone('v1');
-    final famille = t.gestion.famille!;
-    expect(famille.nom, 'Traoré');
-    expect(famille.paliers, {'A': 7500});
-    expect(famille.membres.single.numeros.single.service, 'Orange Money');
-    expect(await textes(t), ['Famille créée']);
-    expect(await t.sauvegarde.sauvegarder(), true);
-  });
+      final t = await telephone('v');
+      final famille = t.app.registre.famille;
+      expect(famille.nom, 'Traoré');
+      expect(famille.paliers, {'A': 7500});
+      expect(famille.membres.single.numeros.single.service, 'Orange Money');
+      expect(await textes(t), ['Famille créée']);
+      expect(famille.rythme, 1);
+      expect(famille.jourEcheance, isNull);
+      // La première cotisation suivie est celle du mois de la mise à jour.
+      final maintenant = DateTime.now().toUtc();
+      expect(
+        famille.premierMois,
+        DateTime.utc(maintenant.year, maintenant.month),
+      );
+      expect(await t.app.sauvegarde.sauvegarder(), true);
+    });
+  }
 }

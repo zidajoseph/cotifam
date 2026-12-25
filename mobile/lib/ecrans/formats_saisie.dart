@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
-import 'modeles.dart';
-import 'telephone.dart';
+import '../famille/modeles.dart';
+import '../famille/telephone.dart';
 
 /// Refait la mise en forme à chaque frappe, sans déplacer le curseur par
 /// rapport aux chiffres.

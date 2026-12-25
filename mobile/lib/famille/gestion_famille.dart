@@ -1,44 +1,30 @@
-import 'package:flutter/foundation.dart';
-
-import '../stockage/stockage.dart';
+import '../cotisations/gestion_cotisations.dart';
+import '../dates.dart';
+import '../registre.dart';
+import '../stockage/donnees.dart';
+import '../cotisations/calculs.dart';
 import 'modeles.dart';
 import 'telephone.dart';
 
-/// Règle de la famille non respectée. Le message s'affiche tel quel.
-class RegleFamille implements Exception {
-  const RegleFamille(this.message);
+/// Création de la famille et gestion de ses membres.
+class GestionFamille {
+  GestionFamille(this._registre, this._cotisations);
 
-  final String message;
-
-  @override
-  String toString() => message;
-}
-
-/// Famille ouverte sur ce téléphone, avec ses règles.
-class GestionFamille extends ChangeNotifier {
-  GestionFamille(this._stockage, {DateTime Function()? horloge})
-    : _maintenant = horloge ?? DateTime.now;
-
-  final Stockage _stockage;
-  final DateTime Function() _maintenant;
-
-  Famille? _famille;
-  Famille? get famille => _famille;
-
-  Future<void> charger() async {
-    _famille = await _stockage.charger();
-    notifyListeners();
-  }
-
-  Future<List<Entree>> historique() => _stockage.historique(_famille!.id);
+  final Registre _registre;
+  final GestionCotisations _cotisations;
 
   Future<void> creer({
     required String nom,
     required String monNom,
     required bool jeGardeLaCaisse,
     required Map<String, int> paliers,
+    int rythme = 1,
+    int? jourEcheance,
+    DateTime? premierMois,
   }) async {
-    if (_famille != null) throw const RegleFamille('La famille existe déjà.');
+    if (_registre.donneesOuNul != null) {
+      throw const Regle('La famille existe déjà.');
+    }
     final moi = Membre(
       id: nouvelId(),
       nom: _nomValide(monNom),
@@ -52,55 +38,50 @@ class GestionFamille extends ChangeNotifier {
       moi: moi.id,
       paliers: paliers,
       membres: [moi],
+      premierMois: moisDe(premierMois ?? _registre.aujourdhui),
+      rythme: rythme,
+      jourEcheance: jourEcheance,
     );
-    await _enregistrer(famille, [
-      'Famille ${famille.nom} créée',
-      _decrireCotisation(famille),
-      if (jeGardeLaCaisse) 'Caisse confiée à ${moi.nom}',
-    ]);
-  }
-
-  /// Change la cotisation : un seul montant pour tous, ou un par palier.
-  Future<void> changerPaliers(Map<String, int> paliers) async {
-    final f = _famille!;
-    final premier = paliers.keys.first;
-    final nouvelle = f.copie(
-      paliers: paliers,
-      membres: [
-        for (final m in f.membres)
-          paliers.containsKey(m.palier) ? m : m.copie(palier: premier),
+    final periodes = periodesManquantes(
+      famille,
+      const [],
+      _registre.aujourdhui,
+    );
+    await _registre.ecrire(
+      Changement(
+        famille: famille,
+        periodes: periodes,
+        echeances: echeancesManquantes(famille, periodes, const []),
+      ),
+      [
+        'Famille ${famille.nom} créée',
+        decrireMontants(famille),
+        decrireCalendrier(famille),
+        if (jeGardeLaCaisse) 'Caisse confiée à ${moi.nom}',
       ],
     );
-    await _enregistrer(nouvelle, [
-      if (f.parPaliers != nouvelle.parPaliers)
-        _decrireCotisation(nouvelle)
-      else
-        for (final MapEntry(key: code, value: montant) in paliers.entries)
-          if (f.paliers[code] != montant)
-            '${f.parPaliers ? 'Palier $code' : 'Cotisation mensuelle'} : '
-                '${afficherMontant(f.paliers[code] ?? 0)} devient '
-                '${afficherMontant(montant)}',
-    ]);
-  }
-
-  static String _decrireCotisation(Famille f) {
-    if (!f.parPaliers) {
-      final montant = afficherMontant(f.paliers.values.first);
-      return 'Cotisation mensuelle : $montant pour tous';
-    }
-    final montants = [
-      for (final MapEntry(key: code, value: montant) in f.paliers.entries)
-        '$code ${afficherMontant(montant)}',
-    ].join(', ');
-    return 'Cotisation mensuelle par paliers : $montants';
   }
 
   /// Ajoute le membre, ou remplace celui qui porte le même identifiant.
-  Future<void> enregistrerMembre(Membre saisi) async {
-    final f = _famille!;
+  /// [palierDesMaintenant] applique un nouveau palier à la période en cours.
+  Future<void> enregistrerMembre(
+    Membre saisi, {
+    bool palierDesMaintenant = false,
+  }) async {
+    final f = _registre.famille;
     final membre = saisi.copie(nom: _nomValide(saisi.nom));
     final ancien = f.membres.where((m) => m.id == membre.id).firstOrNull;
     final notes = _differences(ancien, membre, parPaliers: f.parPaliers);
+    // Le trésorier peut retenir le numéro lu dans un SMS.
+    final seulementNumeros =
+        ancien != null &&
+        ancien.nom == membre.nom &&
+        ancien.palier == membre.palier &&
+        ancien.admin == membre.admin &&
+        ancien.tresorier == membre.tresorier &&
+        ancien.actif == membre.actif;
+    _registre.exiger(seulementNumeros ? Droit.tenirCaisse : Droit.administrer);
+    if (notes.isEmpty) return;
 
     final membres = [
       for (final m in f.membres)
@@ -114,24 +95,33 @@ class GestionFamille extends ChangeNotifier {
       if (ancien == null) membre,
     ];
     if (!membres.any((m) => m.actif && m.admin)) {
-      throw const RegleFamille('Il faut au moins un administrateur.');
+      throw const Regle('Il faut au moins un administrateur.');
     }
-    await _enregistrer(f.copie(membres: membres), notes);
+    await _registre.ecrire(
+      _cotisations.pourMembre(
+        f.copie(membres: membres),
+        membre,
+        desMaintenant: palierDesMaintenant,
+      ),
+      notes,
+    );
   }
 
   Future<void> faireQuitter(Membre membre) async {
-    if (membre.id == _famille!.moi) {
-      throw const RegleFamille('Tu ne peux pas te retirer toi-même.');
+    if (membre.id == _registre.famille.moi) {
+      throw const Regle('Tu ne peux pas te retirer toi-même.');
     }
     if (membre.tresorier) {
-      throw const RegleFamille('Confie d’abord la caisse à quelqu’un d’autre.');
+      throw const Regle('Confie d’abord la caisse à quelqu’un d’autre.');
     }
-    await enregistrerMembre(membre.copie(partiLe: _maintenant(), admin: false));
+    await enregistrerMembre(
+      membre.copie(partiLe: _registre.maintenant(), admin: false),
+    );
   }
 
   static String _nomValide(String nom) {
     final propre = nom.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (propre.isEmpty) throw const RegleFamille('Le nom est vide.');
+    if (propre.isEmpty) throw const Regle('Le nom est vide.');
     return propre;
   }
 
@@ -179,19 +169,5 @@ class GestionFamille extends ChangeNotifier {
         if (n.service != null && nouveaux[n.valeur]?.service != n.service)
           'Numéro de dépôt retiré : ${depot(n)}',
     ];
-  }
-
-  Future<void> _enregistrer(Famille famille, List<String> notes) async {
-    if (notes.isEmpty) return;
-    final auteur = (_famille ?? famille).membres
-        .firstWhere((m) => m.id == famille.moi)
-        .nom;
-    final quand = _maintenant();
-    await _stockage.enregistrer(famille, [
-      for (final texte in notes)
-        Entree(quand: quand, auteur: auteur, texte: texte),
-    ]);
-    _famille = famille;
-    notifyListeners();
   }
 }

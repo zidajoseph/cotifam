@@ -9,6 +9,7 @@ abstract final class Couleurs {
   static const safran = Color(0xFFF2B632);
   static const vert = Color(0xFF0F5E5A);
   static const alerte = Color(0xFFA8330A);
+  static const texteDoux = Color(0xFF6B4A55);
 }
 
 ThemeData themeCotifam() {
@@ -31,6 +32,61 @@ ThemeData themeCotifam() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+    ),
+  );
+}
+
+/// Bande de couleurs qui rappelle un pagne tissé. Purement décorative.
+class BandeTissee extends StatelessWidget {
+  const BandeTissee({super.key});
+
+  static const _bandes = [
+    (Couleurs.safran, 12),
+    (Colors.white, 2),
+    (Couleurs.vert, 20),
+    (Colors.white, 2),
+    (Couleurs.rose, 16),
+    (Colors.white, 2),
+    (Couleurs.safran, 6),
+    (Couleurs.bordeaux, 18),
+    (Colors.white, 2),
+    (Couleurs.vert, 20),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 14,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (couleur, largeur) in _bandes)
+            Expanded(
+              flex: largeur,
+              child: ColoredBox(color: couleur),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Message mis en avant dans une page.
+class Encadre extends StatelessWidget {
+  const Encadre(this.texte, {super.key});
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Couleurs.rosePale,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(texte, style: const TextStyle(color: Couleurs.encre)),
     ),
   );
 }
