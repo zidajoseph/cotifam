@@ -84,8 +84,12 @@ class Famille {
   /// Identifiant du membre qui utilise ce téléphone.
   final String moi;
 
-  /// Montant mensuel en FCFA de chaque palier.
+  /// Montant mensuel en FCFA de chaque palier. Quand tout le monde cotise la
+  /// même somme, il n'y a qu'un palier et les écrans n'en parlent pas.
   final Map<String, int> paliers;
+
+  bool get parPaliers => paliers.length > 1;
+
   final List<Membre> membres;
 
   List<Membre> get actifs => membres.where((m) => m.actif).toList();
@@ -112,14 +116,13 @@ class Entree {
   final String texte;
 }
 
+/// Garde les chiffres et sépare les milliers : `10000` devient `10 000`.
+String espacerMilliers(String texte) => texte
+    .replaceAll(RegExp(r'\D'), '')
+    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u00a0');
+
 /// `10000` devient `10 000 F`.
-String afficherMontant(int montant) {
-  final texte = montant.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => '\u00a0',
-  );
-  return '$texte\u00a0F';
-}
+String afficherMontant(int montant) => '${espacerMilliers('$montant')}\u00a0F';
 
 String afficherDate(DateTime date) {
   final d = date.toLocal();

@@ -3,29 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import 'champs.dart';
 import 'gestion_famille.dart';
 
-class PagePaliers extends StatefulWidget {
-  const PagePaliers({super.key, required this.gestion});
+class PageCotisation extends StatefulWidget {
+  const PageCotisation({super.key, required this.gestion});
 
   final GestionFamille gestion;
 
   @override
-  State<PagePaliers> createState() => _PagePaliersState();
+  State<PageCotisation> createState() => _PageCotisationState();
 }
 
-class _PagePaliersState extends State<PagePaliers> {
+class _PageCotisationState extends State<PageCotisation> {
   final _formulaire = GlobalKey<FormState>();
-  late final _paliers = {
-    for (final MapEntry(key: code, value: montant)
-        in widget.gestion.famille!.paliers.entries)
-      code: TextEditingController(text: '$montant'),
-  };
+  late final _cotisation = SaisieCotisation.depuis(widget.gestion.famille!);
   bool _enCours = false;
 
   @override
   void dispose() {
-    for (final c in _paliers.values) {
-      c.dispose();
-    }
+    _cotisation.liberer();
     super.dispose();
   }
 
@@ -34,7 +28,7 @@ class _PagePaliersState extends State<PagePaliers> {
     setState(() => _enCours = true);
     final reussi = await tenter(
       context,
-      () => widget.gestion.changerPaliers(lirePaliers(_paliers)),
+      () => widget.gestion.changerPaliers(_cotisation.lire()),
     );
     if (!mounted) return;
     if (reussi) {
@@ -47,7 +41,7 @@ class _PagePaliersState extends State<PagePaliers> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Paliers')),
+      appBar: AppBar(title: const Text('Cotisation mensuelle')),
       body: SafeArea(
         child: Form(
           key: _formulaire,
@@ -56,7 +50,13 @@ class _PagePaliersState extends State<PagePaliers> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ChampsPaliers(controleurs: _paliers),
+                ChampsCotisation(saisie: _cotisation),
+                const SizedBox(height: 12),
+                if (!widget.gestion.famille!.parPaliers)
+                  const Text(
+                    'Avec les paliers, tout le monde commence au palier A. '
+                    'Change ensuite chacun sur sa fiche.',
+                  ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _enCours ? null : _enregistrer,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'champs.dart';
+import 'formats_saisie.dart';
 import 'gestion_famille.dart';
 import 'modeles.dart';
 import 'telephone.dart';
@@ -134,22 +135,24 @@ class _PageMembreState extends State<PageMembre> {
                   validator: champObligatoire,
                 ),
                 const SizedBox(height: 24),
-                Text('Palier', style: textes.titleLarge),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final MapEntry(key: code, value: montant)
-                        in famille.paliers.entries)
-                      ChoiceChip(
-                        label: Text('$code, ${afficherMontant(montant)}'),
-                        selected: _palier == code,
-                        onSelected: (_) => setState(() => _palier = code),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                if (famille.parPaliers) ...[
+                  Text('Palier', style: textes.titleLarge),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final MapEntry(key: code, value: montant)
+                          in famille.paliers.entries)
+                        ChoiceChip(
+                          label: Text('$code, ${afficherMontant(montant)}'),
+                          selected: _palier == code,
+                          onSelected: (_) => setState(() => _palier = code),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Administre la famille'),
@@ -183,6 +186,7 @@ class _PageMembreState extends State<PageMembre> {
                   key: const ValueKey('numero'),
                   controller: _numero,
                   keyboardType: TextInputType.phone,
+                  inputFormatters: [FormatNumero()],
                   decoration: InputDecoration(
                     labelText: 'Ajouter un numéro',
                     errorText: _erreurNumero,

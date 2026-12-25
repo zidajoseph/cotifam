@@ -42,7 +42,10 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 | Rappels | Automatiques dans l'application. L'administrateur ou le trésorier peut les partager sur WhatsApp. |
 | Rappel personnalisé | Un message déjà rédigé par membre en retard, pour ne pas écrire à chacun à la main. |
 | Membres sans compte | Le trésorier les gère. Ils consultent la caisse par le lien de visite. |
-| Cotisations | Mensuelles ou ponctuelles, à montant fixe, libre ou par paliers (A, B, C). Le trésorier attribue le palier, aucun salaire n'est demandé. |
+| Cotisations | Mensuelles, avec le même montant pour tous par défaut. La famille peut activer des paliers (A, B, C), attribués à chacun sans demander de salaire. |
+| Rythme | Tous les 1, 3, 6 ou 12 mois. Le montant est celui de la période entière. L'échéance est le jour choisi du dernier mois, sinon son dernier jour. |
+| Cagnottes | Comptées à part de la caisse commune, avec une liste d'événements que la famille peut compléter. À la clôture, le reste est remis à la personne concernée ou versé dans la caisse. |
+| Utilisateurs | Facultatifs. Plusieurs personnes peuvent partager le téléphone, chacune avec son code et ses droits. |
 | Tableau partagé | Deux versions : groupe (totaux, sans noms) et responsables (détail par membre). Image ou PDF. |
 | Historique | Une opération se corrige, elle ne se supprime pas. L'auteur et la date restent visibles. |
 | Déclaration | Le membre déclare avec une capture, le trésorier confirme, le reçu est créé. |
@@ -92,7 +95,6 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 - Les montants reçus sont suivis par numéro de dépôt, pour faciliter les vérifications.
 - Le reçu anonyme n'indique pas le montant, car celui-ci peut trahir le palier, donc la personne.
 - Le lien de visite ne montre aucun nom de retardataire et peut être désactivé.
-- Les cagnottes simples par événement entrent dans la première version, comptées à part de la caisse commune.
 
 ## Plus tard
 

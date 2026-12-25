@@ -153,6 +153,39 @@ void main() {
     );
   });
 
+  test('passer d’un montant unique aux paliers, et revenir', () async {
+    await gestion.creer(
+      nom: 'Kaboré',
+      monNom: 'Rasmata',
+      jeGardeLaCaisse: false,
+      paliers: {'A': 5000},
+    );
+    expect(gestion.famille!.parPaliers, isFalse);
+    expect(
+      (await textes()).first,
+      'Cotisation mensuelle : 5\u00a0000\u00a0F pour tous',
+    );
+
+    await gestion.changerPaliers({'A': 5000, 'B': 3000, 'C': 1000});
+    await gestion.enregistrerMembre(
+      Membre(id: nouvelId(), nom: 'Issa', palier: 'C'),
+    );
+    await redemarrer();
+    expect(gestion.famille!.parPaliers, isTrue);
+    expect(membre('Rasmata').palier, 'A');
+    expect((await textes()).first, 'Issa rejoint la famille, palier C');
+
+    await gestion.changerPaliers({'A': 4000});
+    await redemarrer();
+    expect(gestion.famille!.paliers, {'A': 4000});
+    expect(membre('Issa').palier, 'A');
+    await gestion.changerPaliers({'A': 6000});
+    expect(
+      (await textes()).first,
+      'Cotisation mensuelle : 4\u00a0000\u00a0F devient 6\u00a0000\u00a0F',
+    );
+  });
+
   test('la base refuse de modifier ou d’effacer l’historique', () async {
     await creer();
     await stockage.fermer();
@@ -166,6 +199,6 @@ void main() {
     );
     await base.close();
     await ouvrir();
-    expect(await textes(), hasLength(2));
+    expect(await textes(), hasLength(3));
   });
 }

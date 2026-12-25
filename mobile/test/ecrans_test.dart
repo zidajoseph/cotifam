@@ -10,6 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import 'stockage_memoire.dart';
 
 void main() {
+  // Un appui qui tombe à côté doit faire échouer le test.
+  WidgetController.hitTestWarningShouldBeFatal = true;
+
   late StockageMemoire stockage;
   late GestionFamille gestion;
   late FichiersTest fichiers;
@@ -59,11 +62,17 @@ void main() {
 
     await tester.enterText(find.byKey(const ValueKey('nom-famille')), 'Kaboré');
     await tester.enterText(find.byKey(const ValueKey('mon-nom')), 'Rasmata');
+    // Un seul montant est proposé d'abord, les paliers sont une option.
+    expect(find.byKey(const ValueKey('palier-A')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('cotisation')), '7500');
+    expect(find.text('7\u00a0500'), findsOneWidget);
     await toucher(tester, find.text('Créer la famille'));
     expect(find.text('Famille Kaboré'), findsOneWidget);
     expect(find.text('Numéro à ajouter'), findsOneWidget);
+    expect(stockage.famille!.paliers, {'A': 7500});
 
     await toucher(tester, find.text('Ajouter un membre'));
+    expect(find.text('Palier'), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('nom')), 'Issa');
     await tester.enterText(find.byKey(const ValueKey('numero')), '7000');
     await toucher(tester, find.text('Ajouter à la famille'));
@@ -106,6 +115,31 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('choisir les paliers à la création, puis les quitter', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
+    await toucher(tester, find.text('Créer ma famille'));
+    await tester.enterText(find.byKey(const ValueKey('nom-famille')), 'Kaboré');
+    await tester.enterText(find.byKey(const ValueKey('mon-nom')), 'Rasmata');
+    await toucher(tester, find.text('Cotisation par paliers'));
+    expect(find.byKey(const ValueKey('cotisation')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('palier-B')), '');
+    await toucher(tester, find.text('Créer la famille'));
+    expect(stockage.famille, isNull);
+    await tester.enterText(find.byKey(const ValueKey('palier-B')), '6000');
+    await toucher(tester, find.text('Créer la famille'));
+    expect(stockage.famille!.paliers, {'A': 10000, 'B': 6000, 'C': 2000});
+
+    await toucher(tester, find.byType(PopupMenuButton<Widget>));
+    await toucher(tester, find.text('Cotisation'));
+    await toucher(tester, find.text('Cotisation par paliers'));
+    await toucher(tester, find.text('Enregistrer'));
+    expect(stockage.famille!.paliers, {'A': 10000});
   });
 
   testWidgets('retirer un membre demande confirmation', (tester) async {
@@ -235,7 +269,12 @@ void main() {
     expect(tester.takeException(), isNull);
     await toucher(tester, find.byType(BackButton));
     await tester.scrollUntilVisible(find.text('Aminata Sawadogo'), 100);
-    await toucher(tester, find.text('Aminata Sawadogo'));
+    // Au-dessus du bouton d'ajout, qui cache le bas de la liste.
+    await tester.drag(find.byType(ListView), const Offset(0, -150));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aminata Sawadogo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enregistrer'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -6,9 +6,9 @@ import '../sauvegarde/page_sauvegarde.dart';
 import '../theme.dart';
 import 'gestion_famille.dart';
 import 'modeles.dart';
+import 'page_cotisation.dart';
 import 'page_historique.dart';
 import 'page_membre.dart';
-import 'page_paliers.dart';
 import 'telephone.dart';
 
 class PageFamille extends StatelessWidget {
@@ -44,8 +44,8 @@ class PageFamille extends StatelessWidget {
                 child: const Text('Historique'),
               ),
               PopupMenuItem(
-                value: PagePaliers(gestion: gestion),
-                child: const Text('Paliers'),
+                value: PageCotisation(gestion: gestion),
+                child: const Text('Cotisation'),
               ),
               PopupMenuItem(
                 value: PageSauvegarde(sauvegarde: sauvegarde),
@@ -103,6 +103,7 @@ class PageFamille extends StatelessWidget {
                 for (final m in membres)
                   _LigneMembre(
                     membre: m,
+                    parPaliers: famille.parPaliers,
                     montant: famille.paliers[m.palier] ?? 0,
                     ouvrir: () => _ouvrir(
                       context,
@@ -150,11 +151,13 @@ class _RappelSauvegarde extends StatelessWidget {
 class _LigneMembre extends StatelessWidget {
   const _LigneMembre({
     required this.membre,
+    required this.parPaliers,
     required this.montant,
     required this.ouvrir,
   });
 
   final Membre membre;
+  final bool parPaliers;
   final int montant;
   final VoidCallback ouvrir;
 
@@ -171,7 +174,7 @@ class _LigneMembre extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: Couleurs.rosePale,
         foregroundColor: Couleurs.bordeaux,
-        child: Text(membre.palier),
+        child: Text(parPaliers ? membre.palier : membre.nom.characters.first),
       ),
       title: Text(membre.nom),
       subtitle: Column(

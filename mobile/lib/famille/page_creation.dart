@@ -16,19 +16,18 @@ class _PageCreationState extends State<PageCreation> {
   final _formulaire = GlobalKey<FormState>();
   final _nom = TextEditingController();
   final _monNom = TextEditingController();
-  final _paliers = {
-    'A': TextEditingController(text: '10000'),
-    'B': TextEditingController(text: '5000'),
-    'C': TextEditingController(text: '2000'),
-  };
+  final _cotisation = SaisieCotisation(
+    unique: 5000,
+    paliers: {'A': 10000, 'B': 5000, 'C': 2000},
+  );
   bool _caisse = false;
   bool _enCours = false;
 
   @override
   void dispose() {
-    for (final c in [_nom, _monNom, ..._paliers.values]) {
-      c.dispose();
-    }
+    _nom.dispose();
+    _monNom.dispose();
+    _cotisation.liberer();
     super.dispose();
   }
 
@@ -41,7 +40,7 @@ class _PageCreationState extends State<PageCreation> {
         nom: _nom.text,
         monNom: _monNom.text,
         jeGardeLaCaisse: _caisse,
-        paliers: lirePaliers(_paliers),
+        paliers: _cotisation.lire(),
       ),
     );
     if (!mounted) return;
@@ -96,12 +95,8 @@ class _PageCreationState extends State<PageCreation> {
                 ),
                 const SizedBox(height: 16),
                 Text('Cotisation mensuelle', style: textes.titleLarge),
-                const SizedBox(height: 4),
-                const Text(
-                  'Trois paliers, à attribuer à chacun selon ses moyens.',
-                ),
                 const SizedBox(height: 16),
-                ChampsPaliers(controleurs: _paliers),
+                ChampsCotisation(saisie: _cotisation),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _enCours ? null : _creer,

@@ -168,13 +168,18 @@ class StockageSqlite implements Stockage {
         ''',
         [famille.id, famille.nom, famille.moi],
       );
+      await t.delete(
+        'palier',
+        where: 'famille_id = ?',
+        whereArgs: [famille.id],
+      );
       for (final MapEntry(key: code, value: montant)
           in famille.paliers.entries) {
         await t.insert('palier', {
           'famille_id': famille.id,
           'code': code,
           'montant': montant,
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        });
       }
       for (final m in famille.membres) {
         await t.rawInsert(

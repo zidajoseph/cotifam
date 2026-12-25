@@ -55,18 +55,44 @@ class GestionFamille extends ChangeNotifier {
     );
     await _enregistrer(famille, [
       'Famille ${famille.nom} créée',
+      _decrireCotisation(famille),
       if (jeGardeLaCaisse) 'Caisse confiée à ${moi.nom}',
     ]);
   }
 
+  /// Change la cotisation : un seul montant pour tous, ou un par palier.
   Future<void> changerPaliers(Map<String, int> paliers) async {
     final f = _famille!;
-    await _enregistrer(f.copie(paliers: paliers), [
-      for (final MapEntry(key: code, value: montant) in paliers.entries)
-        if (f.paliers[code] != montant)
-          'Palier $code : ${afficherMontant(f.paliers[code] ?? 0)} '
-              'devient ${afficherMontant(montant)}',
+    final premier = paliers.keys.first;
+    final nouvelle = f.copie(
+      paliers: paliers,
+      membres: [
+        for (final m in f.membres)
+          paliers.containsKey(m.palier) ? m : m.copie(palier: premier),
+      ],
+    );
+    await _enregistrer(nouvelle, [
+      if (f.parPaliers != nouvelle.parPaliers)
+        _decrireCotisation(nouvelle)
+      else
+        for (final MapEntry(key: code, value: montant) in paliers.entries)
+          if (f.paliers[code] != montant)
+            '${f.parPaliers ? 'Palier $code' : 'Cotisation mensuelle'} : '
+                '${afficherMontant(f.paliers[code] ?? 0)} devient '
+                '${afficherMontant(montant)}',
     ]);
+  }
+
+  static String _decrireCotisation(Famille f) {
+    if (!f.parPaliers) {
+      final montant = afficherMontant(f.paliers.values.first);
+      return 'Cotisation mensuelle : $montant pour tous';
+    }
+    final montants = [
+      for (final MapEntry(key: code, value: montant) in f.paliers.entries)
+        '$code ${afficherMontant(montant)}',
+    ].join(', ');
+    return 'Cotisation mensuelle par paliers : $montants';
   }
 
   /// Ajoute le membre, ou remplace celui qui porte le même identifiant.
@@ -74,7 +100,7 @@ class GestionFamille extends ChangeNotifier {
     final f = _famille!;
     final membre = saisi.copie(nom: _nomValide(saisi.nom));
     final ancien = f.membres.where((m) => m.id == membre.id).firstOrNull;
-    final notes = _differences(ancien, membre);
+    final notes = _differences(ancien, membre, parPaliers: f.parPaliers);
 
     final membres = [
       for (final m in f.membres)
@@ -109,7 +135,11 @@ class GestionFamille extends ChangeNotifier {
     return propre;
   }
 
-  static List<String> _differences(Membre? avant, Membre apres) {
+  static List<String> _differences(
+    Membre? avant,
+    Membre apres, {
+    required bool parPaliers,
+  }) {
     final nom = apres.nom;
     if (avant != null && avant.actif && !apres.actif) {
       return ['$nom quitte la famille'];
@@ -121,7 +151,8 @@ class GestionFamille extends ChangeNotifier {
     String depot(Numero n) => '${n.service} ${afficherNumero(n.valeur)}';
     return [
       if (avant == null)
-        '$nom rejoint la famille, palier ${apres.palier}'
+        '$nom rejoint la famille'
+            '${parPaliers ? ', palier ${apres.palier}' : ''}'
       else ...[
         if (avant.nom != nom) '${avant.nom} s’appelle maintenant $nom',
         if (avant.palier != apres.palier)
