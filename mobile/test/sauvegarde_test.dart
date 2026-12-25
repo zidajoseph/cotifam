@@ -248,4 +248,39 @@ void main() {
       expect(await t.app.sauvegarde.sauvegarder(), true);
     });
   }
+
+  for (final version in [3, 4, 5]) {
+    test('une base de la version $version garde l’argent', () async {
+      final sql = await File('test/bases/v$version.sql').readAsString();
+      final ancienne = await fabrique.openDatabase('${dossier.path}/v.db');
+      for (final ordre in sql.split(';\n')) {
+        if (ordre.trim().isNotEmpty) await ancienne.execute(ordre);
+      }
+      await ancienne.close();
+
+      final t = await Telephone.ouvrir(chemin: '${dossier.path}/v.db');
+      final d = t.app.registre.donnees;
+      expect(d.famille.membres, hasLength(3));
+      expect(d.famille.jourEcheance, 10);
+      expect(d.solde(), 50000 + 5000 - 10200);
+      expect(d.corrections, hasLength(1));
+      expect(t.app.bilan.enRegle, 1);
+      expect(d.echeances.where((e) => e.dispense == 'Études'), hasLength(1));
+      final photo = d.operations.map((o) => o.photoId).nonNulls.single;
+      expect(await t.stockage.lirePhoto(photo), [1, 2, 3]);
+      expect(d.cagnottes, hasLength(version >= 4 ? 1 : 0));
+      if (version >= 4) {
+        expect(d.solde(d.cagnottes.single.id), 3000);
+        expect(d.evenement('deces').nom, 'Funérailles');
+      }
+      expect(t.app.avis.actifs, version >= 5);
+      expect(t.app.registre.verrouille, isFalse);
+
+      // Et tout continue à s'écrire.
+      final avant = await t.textes();
+      await t.app.codes.definir(t.membre('Aminata Sawadogo'), '1111');
+      expect((await t.textes()).skip(1), avant);
+      expect(await t.app.sauvegarde.sauvegarder(), true);
+    });
+  }
 }

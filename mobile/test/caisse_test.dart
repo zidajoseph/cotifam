@@ -8,6 +8,7 @@ import 'package:cotifam/registre.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'grande_famille.dart';
 import 'outils.dart';
 
 final _regle = throwsA(isA<Regle>());
@@ -230,6 +231,22 @@ void main() {
       expect(t.app.registre.donnees.solde(), 1000);
     });
 
+    test('corriger garde la référence, même si la base a été relue', () async {
+      await t.creer();
+      final o = await payer('Aminata Sawadogo', 5000, reference: 'REF123');
+      // Se verrouiller puis revenir relit les données.
+      await t.app.registre.charger();
+      await caisse().recevoir(
+        membreId: o.membreId,
+        montant: 6000,
+        date: o.date,
+        reference: o.reference,
+        remplace: o,
+        motifCorrection: 'erreur de frappe',
+      );
+      expect(t.app.registre.donnees.solde(), 6000);
+    });
+
     test('dépense avec frais et photo, puis correction du tout', () async {
       await t.creer();
       await payer('Aminata Sawadogo', 40000);
@@ -345,6 +362,31 @@ void main() {
       );
       await base.close();
     });
+  });
+
+  test('un téléphone plein ouvre quand même les données', () async {
+    final dossier = await dossierTemporaire();
+    final plein = await Telephone.ouvrir(chemin: '${dossier.path}/p.db');
+    await plein.creer();
+    await plein.casserLaBase('periode');
+    await plein.allerAu(2027, 1, 5);
+    expect(plein.app.registre.famille.nom, 'Sawadogo');
+    expect(plein.app.registre.donnees.periodes, hasLength(1));
+  });
+
+  test('60 membres pendant 5 ans : les comptes restent justes', () async {
+    await remplirGrandeFamille(t.app);
+    await t.app.ouvrir();
+    final d = t.app.registre.donnees;
+    final bilan = t.app.bilan;
+    expect(d.periodes, hasLength(60));
+    expect(d.echeances, hasLength(3600));
+    expect(bilan.enRegle, 59);
+    expect(bilan.comptes.values.last.reste, 300000);
+    expect(d.solde(), 59 * 60 * 5000 - 60 * 100000);
+    expect(d.cagnottes.map((c) => d.solde(c.id)), everyElement(80000));
+    await payer('Prénom59 Nom-de-famille', 300000);
+    expect(t.app.bilan.enRegle, 60);
   });
 
   test('les montants négatifs gardent leur signe', () {

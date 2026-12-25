@@ -22,7 +22,12 @@ class SmsLu {
   final bool envoi;
 }
 
-const _montant = r'(\d[\d\s\u00a0\u202f.,]*?)\s*(?:f\s?\.?\s?cfa|xof|cfa|f\b)';
+/// Des milliers séparés, ou des chiffres collés, avec des centimes éventuels.
+/// Un numéro, une date ou une heure juste avant n'en font pas partie.
+const _montant =
+    r'(?<![\d/]|\d[:-])'
+    r'(\d{1,3}(?:[\s\u00a0\u202f.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)'
+    r'\s*(?:f\s?\.?\s?cfa|xof|cfa|f\b)';
 
 /// Extrait le paiement d'un SMS collé, ou rend `null` sans montant.
 ///

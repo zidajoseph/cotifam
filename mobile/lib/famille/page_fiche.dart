@@ -47,6 +47,9 @@ class PageFiche extends StatelessWidget {
       final m = d.famille.membre(membreId);
       final compte = d.compte(m, app.registre.aujourdhui);
       final caisse = app.registre.peut(Droit.tenirCaisse);
+      final jusqua = m.dispenseJusqua;
+      final dispense =
+          jusqua != null && app.registre.aujourdhui.isBefore(jusqua);
       final paiements = [
         for (final o in d.principales(null, corrigees: true))
           if (o.type == TypeOperation.cotisation && o.membreId == m.id) o,
@@ -59,13 +62,13 @@ class PageFiche extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall
                 ?.copyWith(color: couleurEtat(compte.etat)),
           ),
-          if (m.dispenseMotif case final motif?)
+          if (dispense)
             Text(
-              m.dispenseJusqua!.year == 9999
-                  ? 'Dispensé sans date de fin : $motif'
+              jusqua.year == 9999
+                  ? 'Dispensé sans date de fin : ${m.dispenseMotif}'
                   : 'Dispensé jusqu’à fin '
-                        '${afficherMois(ajouterMois(m.dispenseJusqua!, -1))} : '
-                        '$motif',
+                        '${afficherMois(ajouterMois(jusqua, -1))} : '
+                        '${m.dispenseMotif}',
             ),
           if (caisse)
             FilledButton.icon(
@@ -126,13 +129,13 @@ class PageFiche extends StatelessWidget {
                   : '${afficherNumero(n.valeur)}, ${n.service}',
             ),
           const SizedBox.shrink(),
-          if (caisse && m.dispenseJusqua == null)
+          if (caisse && !dispense)
             OutlinedButton(
               onPressed: () =>
                   ouvrir<void>(context, PageDispense(app: app, membre: m)),
               child: const Text('Dispenser de cotisation'),
             ),
-          if (caisse && m.dispenseJusqua != null)
+          if (caisse && dispense)
             OutlinedButton(
               onPressed: () =>
                   tenter(context, () => app.cotisations.leverDispense(m)),

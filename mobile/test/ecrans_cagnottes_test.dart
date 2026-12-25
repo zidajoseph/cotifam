@@ -142,4 +142,34 @@ void main() {
     await toucher(tester, find.text('Plus'));
     await visiterPage(tester, 'Événements');
   });
+
+  testWidgets('quitter les paliers ne change pas une cagnotte par paliers', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await t.app.cagnottes.enregistrer(
+        titre: 'Baptême',
+        evenementId: 'naissance',
+        participation: Participation.paliers,
+        montants: {'A': 6000, 'B': 3000, 'C': 1000},
+        participants: {for (final m in t.app.registre.famille.membres) m.id},
+      );
+      await t.app.cotisations.regler(
+        paliers: {'A': 5000},
+        premierMois: t.app.registre.famille.premierMois,
+        rythme: 1,
+        jourEcheance: null,
+      );
+    });
+    final avant = t.app.registre.donnees.cagnottes.single.participants;
+    await afficher(tester, t);
+    await toucher(tester, find.text('Cagnottes'));
+    await toucher(tester, find.text('Baptême'));
+    await toucher(tester, find.text('Modifier'));
+    await ecrire(tester, 'titre', 'Baptême de Fanta');
+    await toucher(tester, find.text('Enregistrer'));
+    final apres = t.app.registre.donnees.cagnottes.single;
+    expect(apres.titre, 'Baptême de Fanta');
+    expect(apres.participants, avant);
+  });
 }

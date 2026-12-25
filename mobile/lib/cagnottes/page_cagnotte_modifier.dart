@@ -26,6 +26,8 @@ class _PageCagnotteModifierState extends State<PageCagnotteModifier> {
   late final _objectif = TextEditingController(
     text: ecrireMontant(_ancienne?.objectif),
   );
+
+  /// Avec les paliers de la cagnotte, même si la famille n'en a plus.
   late final _montants = {
     for (final code in {..._famille.paliers.keys, ...?_ancienne?.montants.keys})
       code: TextEditingController(
@@ -94,7 +96,7 @@ class _PageCagnotteModifierState extends State<PageCagnotteModifier> {
           for (final code
               in _participation == Participation.fixe
                   ? const ['A']
-                  : _famille.paliers.keys)
+                  : _montants.keys)
             code: lireMontant(_montants[code]!.text),
         },
         participants: _participants,
@@ -169,7 +171,7 @@ class _PageCagnotteModifierState extends State<PageCagnotteModifier> {
             controleur: _montants['A']!,
           ),
         if (_participation == Participation.paliers)
-          for (final code in _famille.paliers.keys)
+          for (final code in _montants.keys)
             ChampMontant(
               key: ValueKey('montant-$code'),
               titre: 'Palier $code',

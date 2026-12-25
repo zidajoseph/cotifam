@@ -2,6 +2,7 @@ import 'package:cotifam/cagnottes/modeles.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'grande_famille.dart';
 import 'outils.dart';
 import 'outils_ecran.dart';
 
@@ -68,6 +69,26 @@ void main() {
     await toucher(tester, find.text('Janvier 2027').first);
     await toucher(tester, find.text('Décembre 2026').last);
     expect(find.text('Décembre 2026'), findsWidgets);
+  });
+
+  testWidgets('l’image d’une grande famille reste lisible par un téléphone', (
+    tester,
+  ) async {
+    final grande = await Telephone.ouvrir();
+    await tester.runAsync(() async {
+      await remplirGrandeFamille(grande.app);
+      await grande.app.ouvrir();
+    });
+    await afficher(tester, grande);
+    await toucher(tester, find.text('Partager'));
+    await toucher(tester, find.text('Responsables'));
+    await toucher(tester, find.text('Partager l’image'));
+    final image = await tester.runAsync(
+      () => decodeImageFromList(grande.exterieur.octets!),
+    );
+    // Au-delà, beaucoup de téléphones ne savent plus dessiner l'image.
+    expect(image!.height, lessThanOrEqualTo(4096));
+    expect(image.height, greaterThan(3500));
   });
 
   testWidgets('activer les notifications', (tester) async {

@@ -105,6 +105,35 @@ Les cotisations de la famille,<br>claires pour tous</div>
 """
 
 
+PHRASES = {
+    "1-accueil": "Qui a payé ?<br>Combien reste-t-il ?",
+    "2-membres": "À jour, en avance<br>ou en retard : tout se voit",
+    "3-paiement": "Colle le SMS de dépôt,<br>vérifie, c’est noté",
+    "4-cagnotte": "Une cagnotte<br>pour chaque événement",
+    "5-tableau": "Le point pour le groupe,<br>sans citer les retards",
+    "6-rappel": "Le rappel de chacun<br>est déjà écrit",
+}
+
+# L'écran dépasse en bas : ses textes restent assez grands pour être lus.
+CAPTURE = """
+<style>
+@font-face {{ font-family: R; src: url(data:font/ttf;base64,{gras}); font-weight: 700 }}
+body {{ margin: 0; width: 1080px; height: 1920px; background: #6A1232; color: #fff;
+  font: 700 74px/1.22 R; position: relative; overflow: hidden }}
+.b {{ position: absolute; top: 0; height: 34px }}
+p {{ position: absolute; top: 34px; left: 60px; right: 60px; height: 346px; margin: 0;
+  display: flex; align-items: center; justify-content: center; text-align: center }}
+img {{ position: absolute; top: 380px; left: 78px; width: 900px; border: 12px solid #2A0D17;
+  border-radius: 60px 60px 0 0; box-shadow: 0 0 0 3px #D98A9F }}
+</style>
+<div class="b" style="left:0;width:300px;background:#F2B632"></div>
+<div class="b" style="left:316px;width:430px;background:#0F5E5A"></div>
+<div class="b" style="left:762px;width:318px;background:#D98A9F"></div>
+<p><span>{phrase}</span></p>
+<img src="data:image/png;base64,{ecran}">
+"""
+
+
 def bandes():
     lignes = [
         (28, [("#F2B632", 0, 190), ("#0F5E5A", 206, 520), ("#D98A9F", 742, 300)]),
@@ -178,6 +207,18 @@ def images():
     # Google refuse la transparence dans les captures.
     for capture in sorted((FICHE / "captures").glob("*.png")):
         Image.open(capture).convert("RGB").save(capture, optimize=True)
+
+    avec_phrases = FICHE / "captures/avec-phrases"
+    avec_phrases.mkdir(exist_ok=True)
+    for nom, phrase in PHRASES.items():
+        ecran = (FICHE / f"captures/{nom}.png").read_bytes()
+        page = CAPTURE.format(
+            gras=police("Roboto-Bold.ttf"),
+            phrase=phrase,
+            ecran=base64.b64encode(ecran).decode(),
+        )
+        image = photo(page, 1080, 1920).convert("RGB")
+        image.save(avec_phrases / f"{nom}.png", optimize=True)
 
 
 android()

@@ -45,9 +45,19 @@ Google appelle « collecte » l'envoi de données hors du téléphone. Cotifam n
 
 1. **Créer une application** : nom de la fiche, français, application, gratuite. Ce choix est définitif dans un sens : une application publiée gratuite ne peut pas devenir payante.
 2. Remplir les formulaires ci-dessus, puis la [fiche](fiche.md).
-3. **Tests internes** : envoyer l'AAB et ajouter les adresses e-mail des testeurs, jusqu'à 100.
+3. **Tests internes** : construire l'AAB (ci-dessous), l'envoyer et ajouter les adresses e-mail des testeurs, jusqu'à 100.
 4. Laisser Google créer la clé de distribution. Celle du projet sert alors de clé d'envoi, et Google peut la remplacer si elle est perdue. En contrepartie, passer de l'APK de test à la version Google Play demande une sauvegarde, une désinstallation et une restauration, une seule fois.
 5. Essai par la famille pilote, puis demande de mise en production.
+
+### Construire l'AAB
+
+Il faut d'abord la [clé de signature](../signature.md), et une fusion dans `main`.
+
+1. Vérifier la version dans `mobile/pubspec.yaml`, par exemple `1.0.0+1`. Elle augmente à chaque envoi : `1.0.1`, `1.0.2`…
+2. Sur GitHub, **Releases**, **Draft a new release**, **Choose a tag** : écrire `v1.0.0`, choisir **Create new tag**, puis **Publish release**.
+3. Dans **Actions**, **Fichier Google Play**, ouvrir l'exécution `v1.0.0`. Le fichier `cotifam-1.0.0.aab` est en bas de la page, pendant 90 jours.
+
+GitHub relit l'identifiant, la version, les autorisations et l'empreinte de la clé. Sans clé, la construction s'arrête et le dit. Rien n'est envoyé à Google : le dépôt dans la Play Console se fait à la main.
 
 La règle des 12 testeurs pendant 14 jours vise les [comptes personnels créés après le 13 novembre 2023](https://support.google.com/googleplay/android-developer/answer/14151465?hl=fr). La Play Console indique si elle s'applique.
 

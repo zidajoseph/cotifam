@@ -47,6 +47,14 @@ android {
         release {
             signingConfig = signingConfigs.getByName(if (cheminCle.isEmpty()) "debug" else "cotifam")
         }
+        // Celle des essais sur Android simulé, allégée comme l'APK livré : un
+        // élément retiré à tort se verrait.
+        getByName("profile") {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            setProguardFiles(buildTypes.getByName("release").proguardFiles)
+        }
     }
 }
 

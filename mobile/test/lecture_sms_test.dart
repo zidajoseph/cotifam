@@ -54,6 +54,21 @@ void main() {
     }
   });
 
+  test('un nombre voisin ne se mélange pas au montant', () {
+    for (final (sms, montant) in [
+      ('Vous avez recu de 70000004 10000 FCFA', 10000),
+      ('Vous avez recu le 05/12/2026 500 FCFA', 500),
+      ('Depot le 05/12 7500 FCFA', 7500),
+      ('Trans 123456 du 70 00 00 04 25 000 F', 25000),
+      ('Vous avez recu 1.250.000,00 FCFA', 1250000),
+      ('Vous avez recu 10,000.00 FCFA', 10000),
+      ('Vous avez recu 2500.5 FCFA', 2500),
+      ('Recu : 10\u00a0000\u202fFCFA', 10000),
+    ]) {
+      expect(lireSms(sms)?.montant, montant, reason: sms);
+    }
+  });
+
   test('un texte sans montant ne donne rien', () {
     for (final sms in [
       '',

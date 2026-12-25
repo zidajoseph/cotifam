@@ -8,7 +8,7 @@ Textes à copier dans la Play Console, **Développer sa présence**, **Fiche pri
 | Catégorie | Finance |
 | Icône | `icone-512.png` |
 | Bannière | `banniere.png` |
-| Captures pour téléphone | `captures/`, dans l'ordre des numéros |
+| Captures pour téléphone | `captures/avec-phrases/`, dans l'ordre des numéros. Les mêmes écrans, seuls, sont dans `captures/` |
 | Politique de confidentialité | `https://github.com/zidajoseph/cotifam/blob/main/docs/confidentialite.md` |
 | E-mail de contact | **À COMPLÉTER** |
 

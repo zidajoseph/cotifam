@@ -1,4 +1,5 @@
 import 'package:cotifam/famille/modeles.dart';
+import 'package:cotifam/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -384,5 +385,32 @@ void main() {
     await toucher(tester, find.text('Boukary Sawadogo'));
     await toucher(tester, find.text('Lever la dispense'));
     expect(find.text('${afficherMontant(5000)} à payer'), findsOneWidget);
+  });
+
+  testWidgets('une dispense terminée ne s’affiche plus', (tester) async {
+    await avecFamille(tester);
+    await tester.runAsync(() async {
+      await t.app.cotisations.dispenser(
+        t.membre('Boukary Sawadogo'),
+        motif: 'Études',
+        jusqua: DateTime.utc(2027),
+      );
+      await t.allerAu(2027, 2, 5);
+    });
+    await afficher(tester, t);
+    await toucher(tester, find.text('Membres'));
+    await toucher(tester, find.text('Boukary Sawadogo'));
+    expect(find.textContaining('Études'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Dispenser de cotisation'), 200);
+    expect(find.text('Lever la dispense'), findsNothing);
+  });
+
+  testWidgets('une base illisible montre quoi faire', (tester) async {
+    var essais = 0;
+    petitEcran(tester);
+    await tester.pumpWidget(PanneApp(reessayer: () => essais++));
+    expect(find.textContaining('Ne désinstalle pas'), findsOneWidget);
+    await toucher(tester, find.text('Réessayer'));
+    expect(essais, 1);
   });
 }
