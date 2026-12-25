@@ -1,0 +1,64 @@
+# Cadrage de la première version
+
+État au 25 décembre 2026.
+
+## Principes
+
+- Premier pays : Burkina Faso. Devise de la caisse : FCFA (XOF).
+- Application mobile pour l'administrateur, le trésorier et les membres.
+- Le lien de visite ouvre une page web de consultation, sans installation.
+- Cotifa ne détient jamais d'argent. La famille choisit une personne qui garde les fonds et donne ses numéros de dépôt.
+- La famille continue d'échanger sur WhatsApp. Cotifa prépare les messages et les images, une personne les envoie.
+
+## Décisions validées
+
+| Sujet | Décision |
+|---|---|
+| Rappels | Automatiques dans l'application. L'administrateur ou le trésorier peut les partager sur WhatsApp. |
+| Rappel personnalisé | Un message déjà rédigé par membre en retard, pour ne pas écrire à chacun à la main. |
+| Membres sans compte | Le trésorier les gère. Ils consultent la caisse par le lien de visite. |
+| Cotisations | Mensuelles ou ponctuelles, à montant fixe, libre ou par paliers (A, B, C). Le trésorier attribue le palier, aucun salaire n'est demandé. |
+| Tableau partagé | Deux versions : groupe (totaux, sans noms) et responsables (détail par membre). Image ou PDF. |
+| Historique | Une opération se corrige, elle ne se supprime pas. L'auteur et la date restent visibles. |
+| Déclaration | Le membre déclare avec une capture, le trésorier confirme, le reçu est créé. |
+| Reçu | Conservé dans l'application, partage facultatif. Une version anonyme peut signaler un paiement au groupe. |
+| Cas réels | Solde de départ, paiement partiel ou en avance, dispense temporaire, départ d'un membre, changement de trésorier. |
+| Diaspora | Un membre peut payer dans une autre devise. |
+| Dépenses | Toutes les sorties d'argent sont suivies, avec photo du justificatif. |
+| Rôles | Administrateur, trésorier, membre. |
+
+## Enregistrement par copie de SMS
+
+1. Le trésorier copie le SMS de dépôt reçu et le colle dans Cotifa. L'application ne lit pas les SMS du téléphone.
+2. Cotifa extrait le montant, le nom, le numéro, la date et la référence.
+3. Le membre est retrouvé par son numéro, sinon par son nom. Si l'expéditeur est inconnu, le trésorier choisit le membre.
+4. Le trésorier vérifie, corrige si besoin, puis enregistre.
+
+Règles proposées :
+
+- Une référence déjà enregistrée est refusée, pour éviter les doublons.
+- Le solde du compte personnel, s'il figure dans le SMS, n'est pas conservé.
+- Le SMS qui fait foi est celui reçu par le trésorier. Un SMS ou une capture envoyés par un membre restent une déclaration à confirmer.
+- La saisie à la main reste possible, par exemple pour les espèces.
+
+Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette est inventé.
+
+## Propositions à confirmer
+
+- Le reçu anonyme n'indique pas le montant, car celui-ci peut trahir le palier, donc la personne.
+- Le lien de visite ne montre aucun nom de retardataire et peut être désactivé.
+- Les cagnottes simples par événement entrent dans la première version, comptées à part de la caisse commune.
+
+## Plus tard
+
+- Votes pour approuver une dépense, double validation des retraits.
+- Demandes d'aide et prêts familiaux avec échéancier.
+- Bilan annuel en PDF ou en image.
+- Paiement intégré, par un partenaire agréé et après avis juridique.
+
+## Questions ouvertes
+
+- Exemples réels de SMS de dépôt, anonymisés, pour chaque opérateur utilisé.
+- Famille pilote.
+- Android seul au départ, ou Android et iPhone ensemble.
+- Taux de change pour la diaspora : taux fixe ou montant reçu en FCFA.
