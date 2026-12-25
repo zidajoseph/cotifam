@@ -97,7 +97,8 @@ La [politique](confidentialite.md) et la page « Confidentialité » de l'applic
 - GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
 - Le dernier APK de test est publié sur la page « Releases », à une adresse fixe donnée dans le README.
 - La clé de signature est dans les secrets GitHub, voir `docs/signature.md`. Elle permet d'installer une nouvelle version sans perdre les données.
-- Plus tard : une étiquette de version construira l'application signée et l'enverra en test interne sur Google Play. La mise en production restera manuelle.
+- GitHub essaie aussi l'application sur Android 7 et Android 16 simulés, avant chaque fusion. Une panne du simulateur ne bloque pas la fusion.
+- Une étiquette comme `v1.0.0` construit le fichier signé pour Google Play. L'envoi à Google et la mise en production restent manuels.
 
 ## Enregistrement par copie de SMS
 

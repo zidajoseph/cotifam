@@ -10,7 +10,7 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 | 4 | Cagnottes par événement | Fait, à essayer sur téléphone |
 | 5 | Partages et rappels | Fait, à essayer sur téléphone |
 | 6 | Utilisateurs sur le téléphone | Fait, à essayer sur téléphone |
-| 7 | Famille pilote et Google Play | En cours : fiche prête, sauf nom d'éditeur et e-mail |
+| 7 | Famille pilote et Google Play | En cours : tout est prêt, sauf la clé, le nom d'éditeur, l'e-mail et les essais réels |
 
 ## Étape 1. Famille et protection des données
 
@@ -130,10 +130,15 @@ Une personne peut avoir les deux rôles.
 
 ## Étape 7. Famille pilote et Google Play
 
+- [x] Parcours complet essayé à chaque changement sur Android 7 et Android 16 simulés
+- [x] Relecture complète du code, avec 60 membres sur 5 ans
+- [ ] Essai sur un vrai téléphone, avec la [fiche d'essai](essai-pilote.md)
 - [ ] Essai par une vraie famille pendant au moins une échéance, puis corrections
 - [x] Icône, images et textes de la [fiche](google-play/fiche.md), [politique de confidentialité](confidentialite.md), [réponses aux formulaires](google-play/declarations.md)
 - [ ] Nom d'éditeur et adresse e-mail dédiée, à compléter dans ces textes
-- [ ] Version signée construite par GitHub, envoyée en test interne
+- [x] [Guide d'utilisation](guide.md)
+- [x] [Fichier AAB](google-play/declarations.md#construire-laab) construit et relu par GitHub, en essai non publiable
+- [ ] Clé de signature, puis fichier signé et envoyé à la main en test interne
 - [ ] Mise en production, déclenchée à la main
 
 ## Après la première version, avec un serveur
@@ -144,5 +149,6 @@ Lien de visite, application côté membre, déclaration de paiement, rappels re�
 
 1. Format, analyse et tests, sur chaque envoi.
 2. Mise à niveau testée depuis chaque ancienne version de la base, avec des données.
-3. Petit écran, grands caractères et contraste vérifiés sur les nouveaux écrans.
-4. Essai sur un vrai téléphone avant de fusionner.
+3. Parcours sur Android simulé, la plus ancienne version acceptée et une récente.
+4. Petit écran, grands caractères et contraste vérifiés sur les nouveaux écrans.
+5. Essai sur un vrai téléphone avant de fusionner.

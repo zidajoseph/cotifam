@@ -16,3 +16,5 @@ dart format .
 flutter analyze
 flutter test
 ```
+
+`integration_test/` contient le parcours que GitHub lance sur des téléphones Android simulés, avec `../.github/scripts/essai-android.sh`. Les captures d'écran et les mesures sont jointes à chaque exécution de **Essai sur Android**.
