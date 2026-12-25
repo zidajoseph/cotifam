@@ -48,6 +48,13 @@ jobs:
           distribution: temurin
           # Le contrôle d'Android (lint) a besoin de Java 21.
           java-version: "21"
+          # Sans cache, chaque construction retélécharge tout, et Maven Central
+          # finit par refuser.
+          cache: gradle
+          cache-dependency-path: |
+            mobile/pubspec.lock
+            mobile/android/**/*.gradle.kts
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
       - name: Installer Flutter
         run: ../.github/scripts/installer-flutter.sh
       - name: Récupérer les dépendances
