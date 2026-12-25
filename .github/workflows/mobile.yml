@@ -52,7 +52,7 @@ jobs:
       - name: Construire l'APK
         env:
           NUMERO: ${{ github.run_number }}
-        run: flutter build apk --release --build-number="$NUMERO" --dart-define=VERSION="$NUMERO"
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-number="$NUMERO" --dart-define=VERSION="$NUMERO"
       - name: Vérifier la signature et nommer le fichier
         env:
           NUMERO: ${{ github.run_number }}

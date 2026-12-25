@@ -6,11 +6,27 @@
 
 - Premier pays : Burkina Faso. Devise de la caisse : FCFA (XOF).
 - Application mobile pour l'administrateur, le trésorier et les membres.
-- Le lien de visite ouvre une page web de consultation, sans installation.
+- Première version sans serveur : les données restent sur le téléphone de la personne qui gère la famille.
 - Cotifam ne détient jamais d'argent. La famille choisit une personne qui garde les fonds et donne ses numéros de dépôt.
 - La famille continue d'échanger sur WhatsApp. Cotifam prépare les messages et les images, une personne les envoie.
 
+## Données en local
+
+La première version fonctionne sans serveur et sans connexion.
+
+- Aucun compte n'est obligatoire. Un compte facultatif pourra être créé dans l'application, avec un contrôle fait sur le téléphone.
+- Un serveur viendra plus tard. Les données portent déjà des identifiants uniques et l'application passe par une interface de stockage remplaçable.
+
+Conséquences, tant qu'il n'y a pas de serveur :
+
+- Un seul téléphone tient la caisse. Un autre téléphone ne voit pas ses données.
+- La famille est informée par les images, PDF, rappels et reçus partagés sur WhatsApp.
+- Attendent le serveur : le lien de visite, la vue des membres sur leur propre téléphone, leurs déclarations de paiement et les rappels reçus dans leur application.
+- La perte du téléphone fait perdre les données. Une sauvegarde à exporter et à restaurer est donc proposée pour la première version.
+
 ## Décisions validées
+
+Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 
 | Sujet | Décision |
 |---|---|
@@ -32,6 +48,7 @@
 ## Technique
 
 - Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.
+- Base SQLite sur le téléphone. L'historique y est protégé contre la modification et l'effacement.
 - Dépôt public sur GitHub. Aucun secret, vrai numéro ou SMS réel ne doit y figurer.
 - GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
 - Plus tard : une étiquette de version construira l'application signée et l'enverra en test interne sur Google Play. La mise en production restera manuelle.

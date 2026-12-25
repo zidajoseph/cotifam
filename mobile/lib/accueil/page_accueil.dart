@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../famille/gestion_famille.dart';
+import '../famille/page_creation.dart';
 import '../theme.dart';
 
 /// Version affichée, fournie à la construction par `--dart-define=VERSION=...`.
 const versionApp = String.fromEnvironment('VERSION', defaultValue: 'locale');
 
 class PageAccueil extends StatelessWidget {
-  const PageAccueil({super.key});
+  const PageAccueil({super.key, required this.gestion});
+
+  final GestionFamille gestion;
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +53,30 @@ class PageAccueil extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'Version de test $versionApp',
-                      style: textes.bodyMedium?.copyWith(
-                        color: Couleurs.rosePale,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Couleurs.safran,
+                            foregroundColor: Couleurs.encre,
+                          ),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PageCreation(gestion: gestion),
+                            ),
+                          ),
+                          child: const Text('Créer ma famille'),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Aucun compte à créer. Les données restent sur ce '
+                          'téléphone.\nVersion de test $versionApp',
+                          style: textes.bodyMedium?.copyWith(
+                            color: Couleurs.rosePale,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
