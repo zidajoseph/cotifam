@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme.dart';
+
+/// Version affichée, fournie à la construction par `--dart-define=VERSION=...`.
+const versionApp = String.fromEnvironment('VERSION', defaultValue: 'locale');
+
+class PageAccueil extends StatelessWidget {
+  const PageAccueil({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final textes = Theme.of(context).textTheme;
+    return Scaffold(
+      backgroundColor: Couleurs.bordeaux,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const BandeTissee(),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Cotifam',
+                            style: textes.displayMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Les cotisations de la famille, claires pour tous.',
+                            style: textes.titleLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'Version de test $versionApp',
+                      style: textes.bodyMedium?.copyWith(
+                        color: Couleurs.rosePale,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bande de couleurs qui rappelle un pagne tissé. Purement décorative.
+class BandeTissee extends StatelessWidget {
+  const BandeTissee({super.key});
+
+  static const _bandes = [
+    (Couleurs.safran, 12),
+    (Colors.white, 2),
+    (Couleurs.vert, 20),
+    (Colors.white, 2),
+    (Couleurs.rose, 16),
+    (Colors.white, 2),
+    (Couleurs.safran, 6),
+    (Couleurs.bordeaux, 18),
+    (Colors.white, 2),
+    (Couleurs.vert, 20),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 14,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (couleur, largeur) in _bandes)
+            Expanded(
+              flex: largeur,
+              child: ColoredBox(color: couleur),
+            ),
+        ],
+      ),
+    );
+  }
+}
