@@ -159,6 +159,12 @@ void main() {
     expect(t.app.registre.donnees.poches, {null: 100000, '76000001': 8000});
     final compte = t.app.registre.donnees.compte(t.membre('Boukary'), jour);
     expect(compte.reste, 10000, reason: 'ce n’est pas une cotisation');
+
+    // Seule la réouverture défait une clôture, des deux côtés à la fois.
+    final verse = t.app.registre.donnees.actives.firstWhere(
+      (o) => o.type == TypeOperation.transfert && o.cagnotteId == null,
+    );
+    await expectLater(t.app.caisse.annuler(verse, 'Essai'), _regle);
   });
 
   test('un manque est couvert par la caisse commune', () async {

@@ -203,6 +203,9 @@ class GestionCaisse {
   /// Annule une opération, et celles qui ont été enregistrées avec elle.
   Future<void> annuler(Operation operation, String motif) async {
     _registre.exiger(Droit.tenirCaisse);
+    if (operation.type == TypeOperation.transfert) {
+      throw const Regle('Rouvre la cagnotte pour annuler sa clôture.');
+    }
     _verifierOuverte(operation.cagnotteId);
     await _registre.ecrire(
       Changement(
