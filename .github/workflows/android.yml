@@ -1,0 +1,76 @@
+name: Essai sur Android
+
+# À part des autres contrôles : une panne du simulateur ne bloque pas la fusion.
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/scripts/**"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [main, claude/laughing-bell-txaiuo]
+    paths:
+      - "mobile/**"
+      - ".github/scripts/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  essai:
+    name: Android ${{ matrix.android }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # La plus ancienne version acceptée, sur un petit écran.
+          - android: "7"
+            image: system-images;android-24;default;x86_64
+            modele: Nexus S
+          - android: "16"
+            image: system-images;android-36;google_apis;x86_64
+            modele: pixel_6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Installer Flutter
+        run: ../.github/scripts/installer-flutter.sh
+      - name: Récupérer les dépendances
+        run: flutter pub get --enforce-lockfile
+      - name: Construire l'application d'essai
+        run: flutter build apk --profile --target-platform android-x64 --target integration_test/parcours_test.dart
+      - name: Construire l'APK livré
+        run: flutter build apk --release --target-platform android-x64
+      - name: Lancer le parcours
+        env:
+          IMAGE: ${{ matrix.image }}
+          MODELE: ${{ matrix.modele }}
+        run: ../.github/scripts/essai-android.sh "$IMAGE" "$MODELE" "$RUNNER_TEMP/essai"
+      - name: Résumer les mesures
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/essai/mesures.txt" ]; then
+            cat "$RUNNER_TEMP/essai/mesures.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-${{ matrix.android }}
+          path: ${{ runner.temp }}/essai
+          if-no-files-found: ignore
+          retention-days: 14

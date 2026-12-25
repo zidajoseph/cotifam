@@ -1,59 +1,16 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:cotifam/codes/empreintes.dart';
 import 'package:cotifam/cotifam.dart';
 import 'package:cotifam/famille/modeles.dart';
-import 'package:cotifam/partage/exterieur.dart';
 import 'package:cotifam/rappels/notifications.dart';
 import 'package:cotifam/stockage/stockage_sqlite.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// Remplace le menu de partage et le choix de fichier du téléphone.
-class ExterieurTest implements Exterieur {
-  bool accepte = true;
-  String? nom;
-  Uint8List? octets;
+import 'exterieur.dart';
 
-  @override
-  Future<bool> partager(String nom, Uint8List octets, {String? texte}) async {
-    if (accepte) {
-      this.nom = nom;
-      this.octets = octets;
-    }
-    return accepte;
-  }
-
-  @override
-  Future<Uint8List?> choisir() async => octets;
-
-  /// Messages ouverts : le numéro, `null` pour le menu de partage, et le texte.
-  final List<(String?, String)> messages = [];
-  bool avecWhatsapp = true;
-
-  @override
-  Future<void> partagerTexte(String texte) async => messages.add((null, texte));
-
-  @override
-  Future<bool> whatsapp(String numero, String texte) async {
-    if (avecWhatsapp) messages.add((numero, texte));
-    return avecWhatsapp;
-  }
-
-  Uri? page;
-
-  @override
-  Future<bool> ouvrirPage(Uri page) async {
-    this.page = page;
-    return true;
-  }
-
-  Uint8List? image;
-
-  @override
-  Future<Uint8List?> photo({required bool appareil}) async => image;
-}
+export 'exterieur.dart';
 
 /// Garde les notifications prévues au lieu de les programmer.
 class NotificationsTest implements Notifications {
