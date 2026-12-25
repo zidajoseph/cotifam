@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../accueil/page_accueil.dart';
+import '../sauvegarde/gestion_sauvegarde.dart';
+import '../sauvegarde/page_sauvegarde.dart';
 import '../theme.dart';
 import 'gestion_famille.dart';
 import 'modeles.dart';
@@ -10,9 +12,14 @@ import 'page_paliers.dart';
 import 'telephone.dart';
 
 class PageFamille extends StatelessWidget {
-  const PageFamille({super.key, required this.gestion});
+  const PageFamille({
+    super.key,
+    required this.gestion,
+    required this.sauvegarde,
+  });
 
   final GestionFamille gestion;
+  final GestionSauvegarde sauvegarde;
 
   void _ouvrir(BuildContext context, Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -40,6 +47,10 @@ class PageFamille extends StatelessWidget {
                 value: PagePaliers(gestion: gestion),
                 child: const Text('Paliers'),
               ),
+              PopupMenuItem(
+                value: PageSauvegarde(sauvegarde: sauvegarde),
+                child: const Text('Sauvegarde'),
+              ),
             ],
           ),
         ],
@@ -57,6 +68,18 @@ class PageFamille extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 96),
               children: [
+                ListenableBuilder(
+                  listenable: sauvegarde,
+                  builder: (context, _) => sauvegarde.aRappeler
+                      ? _RappelSauvegarde(
+                          derniere: sauvegarde.derniere,
+                          ouvrir: () => _ouvrir(
+                            context,
+                            PageSauvegarde(sauvegarde: sauvegarde),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
                   child: Column(
@@ -90,6 +113,35 @@ class PageFamille extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RappelSauvegarde extends StatelessWidget {
+  const _RappelSauvegarde({required this.derniere, required this.ouvrir});
+
+  final DateTime? derniere;
+  final VoidCallback ouvrir;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Couleurs.rosePale,
+      child: ListTile(
+        onTap: ouvrir,
+        textColor: Couleurs.encre,
+        iconColor: Couleurs.bordeaux,
+        leading: const Icon(Icons.save_outlined),
+        title: Text(
+          derniere == null
+              ? 'Aucune sauvegarde pour le moment'
+              : 'Dernière sauvegarde le ${afficherDate(derniere!)}',
+        ),
+        subtitle: const Text(
+          'Si le téléphone est perdu, les données le sont aussi. '
+          'Sauvegarder maintenant.',
+        ),
       ),
     );
   }

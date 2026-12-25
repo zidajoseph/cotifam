@@ -28,10 +28,21 @@ android {
         versionName = flutter.versionName
     }
 
+    // La clé n'est jamais dans le dépôt : GitHub Actions donne son emplacement.
+    // Sans elle, l'APK reçoit une clé jetable, différente à chaque machine.
+    val cheminCle = System.getenv("COTIFAM_CLE").orEmpty()
+    if (cheminCle.isNotEmpty()) {
+        signingConfigs.create("cotifam") {
+            storeFile = file(cheminCle)
+            storePassword = System.getenv("COTIFAM_CLE_MOT_DE_PASSE")
+            keyAlias = "cotifam"
+            keyPassword = System.getenv("COTIFAM_CLE_MOT_DE_PASSE")
+        }
+    }
+
     buildTypes {
         release {
-            // Clé de test pour le moment. La clé de production viendra des secrets GitHub.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (cheminCle.isEmpty()) "debug" else "cotifam")
         }
     }
 }

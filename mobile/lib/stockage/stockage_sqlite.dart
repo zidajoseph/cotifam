@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:path/path.dart' as chemins;
 import 'package:sqflite/sqflite.dart';
 
@@ -5,27 +8,44 @@ import '../famille/modeles.dart';
 import 'stockage.dart';
 
 class StockageSqlite implements Stockage {
-  StockageSqlite(this._base);
+  StockageSqlite._(this._fabrique, this._chemin, this._base);
 
-  final Database _base;
+  final DatabaseFactory _fabrique;
+  final String _chemin;
+  Database _base;
+
+  /// Une fonction par version de la base, dans l'ordre. Une version livrée ne
+  /// se modifie plus : tout changement s'ajoute à la fin.
+  static final _migrations = [_version1, _version2];
 
   static Future<StockageSqlite> ouvrir({
     DatabaseFactory? fabrique,
     String? chemin,
   }) async {
     final f = fabrique ?? databaseFactory;
-    final base = await f.openDatabase(
-      chemin ?? chemins.join(await f.getDatabasesPath(), 'cotifam.db'),
-      options: OpenDatabaseOptions(
-        version: 1,
-        onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-        onCreate: _creer,
-      ),
-    );
-    return StockageSqlite(base);
+    final c = chemin ?? chemins.join(await f.getDatabasesPath(), 'cotifam.db');
+    return StockageSqlite._(f, c, await _ouvrirBase(f, c));
   }
 
-  static Future<void> _creer(Database db, int version) async {
+  static Future<Database> _ouvrirBase(DatabaseFactory f, String chemin) =>
+      f.openDatabase(
+        chemin,
+        options: OpenDatabaseOptions(
+          version: _migrations.length,
+          onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+          onCreate: (db, version) => _migrer(db, 0, version),
+          onUpgrade: _migrer,
+          onDowngrade: (_, _, _) => throw const SauvegardeTropRecente(),
+        ),
+      );
+
+  static Future<void> _migrer(Database db, int avant, int apres) async {
+    for (final migration in _migrations.sublist(avant, apres)) {
+      await migration(db);
+    }
+  }
+
+  static Future<void> _version1(Database db) async {
     final lot = db.batch()
       ..execute('''
         CREATE TABLE famille (
@@ -76,27 +96,36 @@ class StockageSqlite implements Stockage {
     await lot.commit(noResult: true);
   }
 
+  static Future<void> _version2(Database db) => db.execute('''
+    CREATE TABLE sauvegarde (
+      famille_id TEXT PRIMARY KEY REFERENCES famille(id),
+      quand TEXT NOT NULL,
+      historique_numero INTEGER NOT NULL
+    )''');
+
   Future<void> fermer() => _base.close();
 
   @override
-  Future<Famille?> charger() async {
-    final familles = await _base.query('famille', limit: 1);
+  Future<Famille?> charger() => _lireFamille(_base);
+
+  static Future<Famille?> _lireFamille(Database base) async {
+    final familles = await base.query('famille', limit: 1);
     if (familles.isEmpty) return null;
     final f = familles.first;
     final id = f['id']! as String;
-    final paliers = await _base.query(
+    final paliers = await base.query(
       'palier',
       where: 'famille_id = ?',
       whereArgs: [id],
       orderBy: 'code',
     );
-    final membres = await _base.query(
+    final membres = await base.query(
       'membre',
       where: 'famille_id = ?',
       whereArgs: [id],
       orderBy: 'rowid',
     );
-    final numeros = await _base.query('numero', orderBy: 'rang');
+    final numeros = await base.query('numero', orderBy: 'rang');
     return Famille(
       id: id,
       nom: f['nom']! as String,
@@ -206,4 +235,117 @@ class StockageSqlite implements Stockage {
         ),
     ];
   }
+
+  @override
+  Future<Uint8List> exporter() async {
+    // Base fermée, tout son contenu est dans un seul fichier.
+    await _base.close();
+    try {
+      return await File(_chemin).readAsBytes();
+    } finally {
+      _base = await _ouvrirBase(_fabrique, _chemin);
+    }
+  }
+
+  String get _cheminRecu => '$_chemin.recu';
+
+  @override
+  Future<Famille> examiner(Uint8List copie) async {
+    try {
+      return await _preparer(copie);
+    } finally {
+      await _fabrique.deleteDatabase(_cheminRecu);
+    }
+  }
+
+  /// Écrit la copie à côté de la base, la vérifie et la met à niveau.
+  Future<Famille> _preparer(Uint8List copie) async {
+    await _fabrique.deleteDatabase(_cheminRecu);
+    await File(_cheminRecu).writeAsBytes(copie, flush: true);
+    Database? base;
+    try {
+      base = await _fabrique.openDatabase(
+        _cheminRecu,
+        options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+      );
+      final version = await base.getVersion();
+      if (version > _migrations.length) throw const SauvegardeTropRecente();
+      final controle = await base.rawQuery('PRAGMA integrity_check');
+      final liens = await base.rawQuery('PRAGMA foreign_key_check');
+      if (version < 1 ||
+          controle.first.values.first != 'ok' ||
+          liens.isNotEmpty) {
+        throw const SauvegardeIllisible();
+      }
+      await base.close();
+      base = await _ouvrirBase(_fabrique, _cheminRecu);
+      final protections = await base.query(
+        'sqlite_master',
+        where: "type = 'trigger' AND tbl_name = 'historique'",
+      );
+      final famille = await _lireFamille(base);
+      if (famille == null ||
+          protections.length != 2 ||
+          !famille.membres.any((m) => m.id == famille.moi)) {
+        throw const SauvegardeIllisible();
+      }
+      return famille;
+    } on SauvegardeTropRecente {
+      rethrow;
+    } catch (_) {
+      throw const SauvegardeIllisible();
+    } finally {
+      await base?.close();
+    }
+  }
+
+  @override
+  Future<void> remplacer(Uint8List copie) async {
+    final ancienne = '$_chemin.avant';
+    try {
+      await _preparer(copie);
+      await _base.close();
+      var remplacee = false;
+      try {
+        await File(_chemin).copy(ancienne);
+        // Le changement de nom se fait d'un coup : même si le téléphone
+        // s'éteint, il reste toujours une base complète.
+        await File(_cheminRecu).rename(_chemin);
+        remplacee = true;
+        _base = await _ouvrirBase(_fabrique, _chemin);
+      } catch (_) {
+        if (remplacee) await File(ancienne).rename(_chemin);
+        _base = await _ouvrirBase(_fabrique, _chemin);
+        rethrow;
+      }
+    } finally {
+      await _fabrique.deleteDatabase(_cheminRecu);
+      await _fabrique.deleteDatabase(ancienne);
+    }
+  }
+
+  @override
+  Future<EtatSauvegarde> etatSauvegarde() async {
+    final lignes = await _base.rawQuery('''
+      SELECT s.quand, EXISTS (
+        SELECT 1 FROM historique h
+        WHERE h.famille_id = s.famille_id AND h.numero > s.historique_numero
+      ) AS change
+      FROM sauvegarde s''');
+    if (lignes.isEmpty) return (derniere: null, change: true);
+    return (
+      derniere: DateTime.parse(lignes.first['quand']! as String),
+      change: lignes.first['change'] == 1,
+    );
+  }
+
+  @override
+  Future<void> noterSauvegarde(DateTime quand) => _base.rawInsert(
+    '''
+    INSERT OR REPLACE INTO sauvegarde (famille_id, quand, historique_numero)
+    SELECT f.id, ?, COALESCE(MAX(h.numero), 0)
+    FROM famille f LEFT JOIN historique h ON h.famille_id = f.id
+    GROUP BY f.id''',
+    [quand.toUtc().toIso8601String()],
+  );
 }

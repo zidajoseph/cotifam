@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:cotifam/famille/gestion_famille.dart';
 import 'package:cotifam/famille/modeles.dart';
 import 'package:cotifam/main.dart';
+import 'package:cotifam/sauvegarde/gestion_sauvegarde.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,10 +12,14 @@ import 'stockage_memoire.dart';
 void main() {
   late StockageMemoire stockage;
   late GestionFamille gestion;
+  late FichiersTest fichiers;
+  late GestionSauvegarde sauvegarde;
 
   setUp(() {
     stockage = StockageMemoire();
     gestion = GestionFamille(stockage);
+    fichiers = FichiersTest();
+    sauvegarde = GestionSauvegarde(stockage, gestion, fichiers);
   });
 
   Future<void> avecFamille() async {
@@ -40,7 +47,9 @@ void main() {
   }
 
   testWidgets('créer la famille puis ajouter un membre', (tester) async {
-    await tester.pumpWidget(CotifamApp(gestion: gestion));
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
     await toucher(tester, find.text('Créer ma famille'));
 
     // Sans nom, rien n'est créé.
@@ -74,7 +83,9 @@ void main() {
     tester,
   ) async {
     await avecFamille();
-    await tester.pumpWidget(CotifamApp(gestion: gestion));
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
 
     await toucher(tester, find.text('Aminata Sawadogo'));
     await tester.enterText(find.byKey(const ValueKey('numero')), '76000001');
@@ -99,7 +110,9 @@ void main() {
 
   testWidgets('retirer un membre demande confirmation', (tester) async {
     await avecFamille();
-    await tester.pumpWidget(CotifamApp(gestion: gestion));
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
 
     await toucher(tester, find.text('Boukary Sawadogo'));
     await toucher(tester, find.text('Retirer de la famille'));
@@ -115,7 +128,9 @@ void main() {
     tester,
   ) async {
     await avecFamille();
-    await tester.pumpWidget(CotifamApp(gestion: gestion));
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
 
     await toucher(tester, find.text('Boukary Sawadogo'));
     await tester.enterText(find.byKey(const ValueKey('nom')), 'Autre nom');
@@ -123,6 +138,75 @@ void main() {
     await toucher(tester, find.text('Enregistrer'));
     expect(find.textContaining('a échoué'), findsOneWidget);
     expect(gestion.famille!.membres.last.nom, 'Boukary Sawadogo');
+  });
+
+  testWidgets('sauvegarder, puis restaurer sur un téléphone vide', (
+    tester,
+  ) async {
+    await avecFamille();
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
+    await toucher(tester, find.text('Aucune sauvegarde pour le moment'));
+
+    // Menu de partage fermé : rien n'est compté comme sauvegardé.
+    fichiers.accepte = false;
+    await toucher(tester, find.text('Sauvegarder'));
+    expect(find.textContaining('Aucune sauvegarde faite'), findsOneWidget);
+    expect(sauvegarde.derniere, isNull);
+
+    fichiers.accepte = true;
+    await toucher(tester, find.text('Sauvegarder'));
+    expect(fichiers.nom, matches(r'^cotifam-\d{4}-\d\d-\d\d\.cotifam$'));
+    await toucher(tester, find.byType(BackButton));
+    expect(find.textContaining('sauvegarde'), findsNothing);
+
+    final neuf = StockageMemoire()..copies.addAll(stockage.copies);
+    final autre = GestionFamille(neuf);
+    await tester.pumpWidget(
+      CotifamApp(
+        key: UniqueKey(),
+        gestion: autre,
+        sauvegarde: GestionSauvegarde(neuf, autre, fichiers),
+      ),
+    );
+    await toucher(tester, find.text('Restaurer une sauvegarde'));
+    expect(find.text('2 membres'), findsOneWidget);
+    expect(neuf.famille, isNull);
+    await toucher(tester, find.text('Restaurer cette famille'));
+    expect(find.text('Famille Sawadogo'), findsOneWidget);
+    expect(neuf.entrees.last.texte, startsWith('Données restaurées'));
+  });
+
+  testWidgets('un mauvais fichier est refusé sans rien changer', (
+    tester,
+  ) async {
+    await avecFamille();
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
+    await toucher(tester, find.byType(PopupMenuButton<Widget>));
+    await toucher(tester, find.text('Sauvegarde'));
+    fichiers.octets = Uint8List.fromList(List.filled(200, 7));
+    await toucher(tester, find.text('Restaurer une sauvegarde'));
+    expect(find.textContaining('n’est pas une sauvegarde'), findsOneWidget);
+    expect(gestion.famille!.nom, 'Sawadogo');
+  });
+
+  testWidgets('le mot de passe doit être assez long et confirmé', (
+    tester,
+  ) async {
+    await avecFamille();
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
+    await toucher(tester, find.text('Aucune sauvegarde pour le moment'));
+    await toucher(tester, find.byType(SwitchListTile));
+    await tester.enterText(find.byKey(const ValueKey('mot-de-passe')), 'court');
+    await toucher(tester, find.text('Sauvegarder'));
+    expect(find.text('Il faut au moins 8 caractères'), findsOneWidget);
+    expect(find.text('Les deux mots de passe sont différents'), findsOneWidget);
+    expect(fichiers.octets, isNull);
   });
 
   testWidgets('petit écran et grands caractères ne débordent pas', (
@@ -134,7 +218,9 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    await tester.pumpWidget(CotifamApp(gestion: gestion));
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
     expect(tester.takeException(), isNull);
     await toucher(tester, find.text('Créer ma famille'));
     expect(tester.takeException(), isNull);
@@ -144,12 +230,19 @@ void main() {
     await avecFamille();
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await toucher(tester, find.text('Aucune sauvegarde pour le moment'));
+    await toucher(tester, find.byType(SwitchListTile));
+    expect(tester.takeException(), isNull);
+    await toucher(tester, find.byType(BackButton));
+    await tester.scrollUntilVisible(find.text('Aminata Sawadogo'), 100);
     await toucher(tester, find.text('Aminata Sawadogo'));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('les textes restent lisibles', (tester) async {
-    await tester.pumpWidget(CotifamApp(gestion: gestion));
+    await tester.pumpWidget(
+      CotifamApp(gestion: gestion, sauvegarde: sauvegarde),
+    );
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await avecFamille();
     await tester.pumpAndSettle();

@@ -22,7 +22,16 @@ Conséquences, tant qu'il n'y a pas de serveur :
 - Un seul téléphone tient la caisse. Un autre téléphone ne voit pas ses données.
 - La famille est informée par les images, PDF, rappels et reçus partagés sur WhatsApp.
 - Attendent le serveur : le lien de visite, la vue des membres sur leur propre téléphone, leurs déclarations de paiement et les rappels reçus dans leur application.
-- La perte du téléphone fait perdre les données. Une sauvegarde à exporter et à restaurer est donc proposée pour la première version.
+- La perte du téléphone fait perdre les données, d'où la sauvegarde ci-dessous.
+
+### Sauvegarde
+
+- Un seul fichier contient toute la famille et son historique. Il part par le menu de partage, par exemple vers Google Drive.
+- Un mot de passe facultatif chiffre le fichier. Perdu, il ne se retrouve pas.
+- La restauration montre d'abord la famille, la date et le nombre de membres. Un fichier abîmé ou trop récent est refusé, et les données en place ne changent pas.
+- Une restauration est inscrite dans l'historique.
+- Cotifam rappelle de sauvegarder si la famille ne l'a jamais été, ou si des données ont changé et que la dernière sauvegarde a plus de 7 jours.
+- La copie automatique d'Android est désactivée : les données ne quittent le téléphone que sur décision de la personne.
 
 ## Décisions validées
 
@@ -51,6 +60,7 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 - Base SQLite sur le téléphone. L'historique y est protégé contre la modification et l'effacement.
 - Dépôt public sur GitHub. Aucun secret, vrai numéro ou SMS réel ne doit y figurer.
 - GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
+- La clé de signature est dans les secrets GitHub, voir `docs/signature.md`. Elle permet d'installer une nouvelle version sans perdre les données.
 - Plus tard : une étiquette de version construira l'application signée et l'enverra en test interne sur Google Play. La mise en production restera manuelle.
 
 ## Enregistrement par copie de SMS

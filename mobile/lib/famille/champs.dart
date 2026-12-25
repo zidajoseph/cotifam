@@ -6,24 +6,26 @@ import 'gestion_famille.dart';
 String? champObligatoire(String? valeur) =>
     (valeur ?? '').trim().isEmpty ? 'À remplir' : null;
 
+/// Affiche un message en bas de l'écran, à la place du précédent.
+void annoncer(ScaffoldMessengerState messages, String texte) => messages
+  ..clearSnackBars()
+  ..showSnackBar(SnackBar(content: Text(texte)));
+
 /// Lance un enregistrement et affiche le message si une règle le refuse.
 /// Rend `true` si tout s'est bien passé.
 Future<bool> tenter(
   BuildContext context,
-  Future<void> Function() action,
-) async {
+  Future<void> Function() action, {
+  String echec = 'L’enregistrement a échoué. Rien n’a été modifié.',
+}) async {
   final messages = ScaffoldMessenger.of(context);
   try {
     await action();
     return true;
   } on RegleFamille catch (e) {
-    messages.showSnackBar(SnackBar(content: Text(e.message)));
+    annoncer(messages, e.message);
   } catch (_) {
-    messages.showSnackBar(
-      const SnackBar(
-        content: Text('L’enregistrement a échoué. Rien n’a été modifié.'),
-      ),
-    );
+    annoncer(messages, echec);
   }
   return false;
 }

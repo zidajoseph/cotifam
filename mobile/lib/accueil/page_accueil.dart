@@ -2,15 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../famille/gestion_famille.dart';
 import '../famille/page_creation.dart';
+import '../sauvegarde/gestion_sauvegarde.dart';
+import '../sauvegarde/page_restauration.dart';
 import '../theme.dart';
 
 /// Version affichée, fournie à la construction par `--dart-define=VERSION=...`.
 const versionApp = String.fromEnvironment('VERSION', defaultValue: 'locale');
 
 class PageAccueil extends StatelessWidget {
-  const PageAccueil({super.key, required this.gestion});
+  const PageAccueil({
+    super.key,
+    required this.gestion,
+    required this.sauvegarde,
+  });
 
   final GestionFamille gestion;
+  final GestionSauvegarde sauvegarde;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +74,16 @@ class PageAccueil extends StatelessWidget {
                             ),
                           ),
                           child: const Text('Créer ma famille'),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Couleurs.rose),
+                          ),
+                          onPressed: () =>
+                              ouvrirRestauration(context, sauvegarde),
+                          child: const Text('Restaurer une sauvegarde'),
                         ),
                         const SizedBox(height: 16),
                         Text(
