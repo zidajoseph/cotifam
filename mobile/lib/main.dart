@@ -6,15 +6,52 @@ import 'accueil/page_principale.dart';
 import 'codes/gestion_codes.dart';
 import 'codes/page_verrou.dart';
 import 'cotifam.dart';
+import 'ecrans/formulaire.dart';
 import 'registre.dart';
 import 'stockage/stockage_sqlite.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final app = Cotifam(await StockageSqlite.ouvrir());
-  await app.ouvrir();
-  runApp(CotifamApp(app: app));
+  await _demarrer();
+}
+
+Future<void> _demarrer() async {
+  try {
+    final app = Cotifam(await StockageSqlite.ouvrir());
+    await app.ouvrir();
+    runApp(CotifamApp(app: app));
+  } catch (e) {
+    debugPrint('Ouverture impossible : $e');
+    runApp(PanneApp(reessayer: _demarrer));
+  }
+}
+
+/// Remplace un écran vide quand les données ne s'ouvrent pas.
+class PanneApp extends StatelessWidget {
+  const PanneApp({super.key, required this.reessayer});
+
+  final VoidCallback reessayer;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: themeCotifam(),
+    home: PageSimple(
+      titre: 'Cotifam',
+      enfants: [
+        const Text(
+          'Les données n’ont pas pu s’ouvrir. Ne désinstalle pas '
+          'l’application : cela les effacerait.',
+        ),
+        const Text(
+          'Libère un peu de place sur le téléphone, redémarre-le, puis '
+          'réessaie.',
+        ),
+        FilledButton(onPressed: reessayer, child: const Text('Réessayer')),
+      ],
+    ),
+  );
 }
 
 class CotifamApp extends StatefulWidget {

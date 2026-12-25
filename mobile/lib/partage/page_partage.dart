@@ -1,4 +1,5 @@
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -76,10 +77,16 @@ class _PagePartageState extends State<PagePartage> {
   int _choix = 0;
   bool _enCours = false;
 
+  static const _hauteurMax = 4000;
+
   Future<Uint8List> _photographier() async {
     final rendu =
         _cadre.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await rendu.toImage(pixelRatio: 3);
+    // Le tableau d'une grande famille dépasserait ce que beaucoup de
+    // téléphones savent dessiner.
+    final image = await rendu.toImage(
+      pixelRatio: min(3.0, _hauteurMax / rendu.size.height),
+    );
     final octets = await image.toByteData(format: ImageByteFormat.png);
     image.dispose();
     return octets!.buffer.asUint8List();

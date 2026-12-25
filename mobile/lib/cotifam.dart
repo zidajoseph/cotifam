@@ -57,6 +57,12 @@ class Cotifam {
   /// À appeler à l'ouverture, et au retour dans l'application.
   Future<void> ouvrir() async {
     if (registre.donneesOuNul == null) await registre.charger();
-    await cotisations.mettreAJour();
+    try {
+      await cotisations.mettreAJour();
+    } catch (e) {
+      // Téléphone plein, par exemple : les données restent lisibles, et les
+      // périodes seront créées à la prochaine ouverture.
+      debugPrint('Périodes non créées : $e');
+    }
   }
 }

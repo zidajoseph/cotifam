@@ -108,14 +108,15 @@ class Telephone {
     return t;
   }
 
-  /// Fait échouer toute écriture dans l'historique, donc tout changement.
-  Future<void> casserLaBase() async {
+  /// Fait échouer toute écriture dans une table. Avec l'historique, plus aucun
+  /// changement ne passe.
+  Future<void> casserLaBase([String table = 'historique']) async {
     final base = await databaseFactoryFfiNoIsolate.openDatabase(
       _chemin,
       options: OpenDatabaseOptions(singleInstance: false),
     );
     await base.execute(
-      'CREATE TRIGGER panne BEFORE INSERT ON historique '
+      'CREATE TRIGGER panne BEFORE INSERT ON $table '
       "BEGIN SELECT RAISE(ABORT, 'panne'); END",
     );
     await base.close();

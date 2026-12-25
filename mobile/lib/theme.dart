@@ -23,6 +23,14 @@ ThemeData themeCotifam() {
       surface: Colors.white,
       onSurface: Couleurs.encre,
     ),
+    // Sans l'animation qui suit le geste retour : verrouillé, ce geste
+    // fermerait la page cachée derrière l'écran de code.
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        ...const PageTransitionsTheme().builders,
+        TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
       errorMaxLines: 3,

@@ -310,8 +310,11 @@ class GestionCaisse {
     }
     final groupe = remplace == null ? const <Operation>[] : groupeDe(remplace);
     if (principale.reference case final reference?) {
+      // Par identifiant : les données ont pu être relues depuis l'ouverture de
+      // la page.
+      final corrigees = {for (final o in groupe) o.id};
       final connue = _donnees.actives.any(
-        (o) => o.reference == reference && !groupe.contains(o),
+        (o) => o.reference == reference && !corrigees.contains(o.id),
       );
       if (connue) {
         throw Regle('La référence $reference est déjà enregistrée.');

@@ -134,6 +134,45 @@ void main() {
     expect(find.text('Famille Sawadogo'), findsOneWidget);
   });
 
+  testWidgets('le geste retour ne ferme pas une page cachée', (tester) async {
+    await tester.runAsync(avecCodes);
+    await afficher(tester, t);
+    await toucher(tester, find.text('Membres'));
+    await toucher(tester, find.text('Ajouter un membre'));
+    await ecrire(tester, 'nom', 'Issa');
+    absence(tester, const Duration(minutes: 4));
+    await attendre(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (_) async => null,
+    );
+
+    // Depuis Android 14, le système annonce le geste avant de le valider.
+    for (final (methode, donnees) in [
+      (
+        'startBackGesture',
+        {
+          'touchOffset': [5.0, 300.0],
+          'progress': 0.0,
+          'swipeEdge': 0,
+        },
+      ),
+      ('commitBackGesture', null),
+    ]) {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'flutter/backgesture',
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall(methode, donnees),
+        ),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(PageVerrou), findsOneWidget);
+    await entrer(tester, 'Aminata Sawadogo', '1111');
+    expect(find.text('Issa'), findsOneWidget);
+  });
+
   testWidgets('code oublié, avec le code de secours', (tester) async {
     final secours = (await tester.runAsync(avecCodes))!;
     t.app.registre.verrouiller();
