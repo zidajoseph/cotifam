@@ -25,6 +25,8 @@
 | Cas réels | Solde de départ, paiement partiel ou en avance, dispense temporaire, départ d'un membre, changement de trésorier. |
 | Diaspora | Un membre peut payer dans une autre devise. |
 | Dépenses | Toutes les sorties d'argent sont suivies, avec photo du justificatif. |
+| Numéros de dépôt | La personne qui garde les fonds peut avoir plusieurs numéros, chacun lié à un service (Orange Money, Moov Money, etc.). Ils figurent tous dans l'application, les rappels et le lien de visite. |
+| Numéros des membres | Chaque membre a une fiche avec un ou plusieurs numéros. |
 | Rôles | Administrateur, trésorier, membre. |
 
 ## Enregistrement par copie de SMS
@@ -32,10 +34,15 @@
 1. Le trésorier copie le SMS de dépôt reçu et le colle dans Cotifa. L'application ne lit pas les SMS du téléphone.
 2. Cotifa extrait le montant, le nom, le numéro, la date et la référence.
 3. Le membre est retrouvé par son numéro, sinon par son nom. Si l'expéditeur est inconnu, le trésorier choisit le membre.
-4. Le trésorier vérifie, corrige si besoin, puis enregistre.
+4. Si le numéro n'est lié à personne, Cotifa propose de le retenir pour le membre choisi.
+5. Le trésorier indique sur lequel de ses numéros l'argent est arrivé.
+6. Le trésorier vérifie, corrige si besoin, puis enregistre.
 
 Règles proposées :
 
+- Un numéro peut être partagé par plusieurs membres. Dans ce cas, le trésorier choisit la personne.
+- Un numéro burkinabè compte 8 chiffres. Un numéro étranger se saisit avec son indicatif.
+- Un membre peut exister sans numéro. Cotifa signale alors le numéro à ajouter.
 - Une référence déjà enregistrée est refusée, pour éviter les doublons.
 - Le solde du compte personnel, s'il figure dans le SMS, n'est pas conservé.
 - Le SMS qui fait foi est celui reçu par le trésorier. Un SMS ou une capture envoyés par un membre restent une déclaration à confirmer.
@@ -45,6 +52,9 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 
 ## Propositions à confirmer
 
+- Les numéros des membres ne sont visibles que par l'administrateur et le trésorier.
+- Tout ajout ou retrait d'un numéro de dépôt est inscrit dans l'historique et signalé à la famille, pour éviter les fraudes.
+- Les montants reçus sont suivis par numéro de dépôt, pour faciliter les vérifications.
 - Le reçu anonyme n'indique pas le montant, car celui-ci peut trahir le palier, donc la personne.
 - Le lien de visite ne montre aucun nom de retardataire et peut être désactivé.
 - Les cagnottes simples par événement entrent dans la première version, comptées à part de la caisse commune.
