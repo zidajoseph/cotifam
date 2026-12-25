@@ -6,7 +6,6 @@ name: Fichier Google Play
 on:
   push:
     tags: ["v*"]
-    branches: [claude/laughing-bell-txaiuo]
   pull_request:
     paths:
       - "mobile/android/**"

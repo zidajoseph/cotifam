@@ -8,7 +8,7 @@ on:
       - ".github/scripts/**"
       - ".github/workflows/android.yml"
   push:
-    branches: [main, claude/laughing-bell-txaiuo]
+    branches: [main]
     paths:
       - "mobile/**"
       - ".github/scripts/**"
@@ -71,24 +71,6 @@ jobs:
           if [ -s "$RUNNER_TEMP/essai/mesures.txt" ]; then
             cat "$RUNNER_TEMP/essai/mesures.txt" >> "$GITHUB_STEP_SUMMARY"
           fi
-      # TEMPORAIRE
-      - name: Captures dans le journal
-        if: always()
-        run: |
-          pip install --quiet --break-system-packages pillow
-          python3 - "$RUNNER_TEMP/essai" <<'EOF'
-          import base64, io, sys
-          from pathlib import Path
-          from PIL import Image
-          vues = [Image.open(p).convert("RGB") for p in sorted(Path(sys.argv[1]).glob("*.png")) if p.stat().st_size]
-          for v in vues: v.thumbnail((380, 850))
-          planche = Image.new("RGB", (390 * 6, 860 * 2), "gray")
-          for i, v in enumerate(vues): planche.paste(v, (390 * (i % 6), 860 * (i // 6)))
-          f = io.BytesIO(); planche.save(f, "JPEG", quality=70)
-          b = base64.b64encode(f.getvalue()).decode()
-          for i in range(0, len(b), 3000): print("PLANCHE", b[i:i + 3000])
-          EOF
-          grep -a "ActivityManager: START\|ActivityTaskManager: START" "$RUNNER_TEMP/essai/journal.txt" | tail -8
       - uses: actions/upload-artifact@v7
         if: always()
         with:
