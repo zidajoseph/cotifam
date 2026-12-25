@@ -38,7 +38,8 @@ class PageOperation extends StatelessWidget {
   }
 
   Widget? _pageCorrection(Operation o) => switch (o.type) {
-    TypeOperation.cotisation => PagePaiement(app: app, remplace: o),
+    TypeOperation.cotisation ||
+    TypeOperation.contribution => PagePaiement(app: app, remplace: o),
     TypeOperation.depense => PageDepense(app: app, remplace: o),
     TypeOperation.deplacement => PageDeplacement(app: app, remplace: o),
     TypeOperation.soldeDepart => PageSoldeDepart(app: app, remplace: o),
@@ -53,7 +54,14 @@ class PageOperation extends StatelessWidget {
       final o = d.operations.firstWhere((o) => o.id == operationId);
       final correction = d.corrections[o.id];
       final modifiable =
-          correction == null && app.registre.peut(Droit.tenirCaisse);
+          correction == null &&
+          app.registre.peut(Droit.tenirCaisse) &&
+          (o.cagnotteId == null || d.cagnotte(o.cagnotteId!).ouverte);
+      final recu =
+          correction == null &&
+          app.registre.peut(Droit.tenirCaisse) &&
+          (o.type == TypeOperation.cotisation ||
+              o.type == TypeOperation.contribution);
       final page = _pageCorrection(o);
       return PageSimple(
         titre: o.type.titre,
@@ -71,7 +79,7 @@ class PageOperation extends StatelessWidget {
           ),
           _details(d, o),
           if (o.photoId case final id?) _Justificatif(app: app, id: id),
-          if (modifiable && o.type == TypeOperation.cotisation)
+          if (recu)
             FilledButton.icon(
               onPressed: () =>
                   ouvrir<void>(context, PageRecu(app: app, paiement: o)),
@@ -106,6 +114,8 @@ class PageOperation extends StatelessWidget {
     return Column(
       children: [
         for (final (titre, valeur) in [
+          if (o.cagnotteId != null)
+            ('Cagnotte', d.cagnotte(o.cagnotteId!).titre),
           if (o.membreId != null) ('Membre', f.membre(o.membreId!).nom),
           if (o.tiers != null)
             (o.montant > 0 ? 'De la part de' : 'Bénéficiaire', o.tiers!),

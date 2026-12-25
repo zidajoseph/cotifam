@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../cagnottes/modeles.dart';
 import '../caisse/modeles.dart';
 import '../cotisations/calculs.dart';
 import '../famille/modeles.dart';
@@ -12,6 +13,8 @@ class Donnees {
     this.echeances = const [],
     this.operations = const [],
     this.corrections = const {},
+    this.cagnottes = const [],
+    this.evenements = evenementsPredefinis,
   });
 
   final Famille famille;
@@ -25,6 +28,15 @@ class Donnees {
 
   /// Corrections, par identifiant de l'opération corrigée.
   final Map<String, Correction> corrections;
+
+  /// Dans l'ordre de création.
+  final List<Cagnotte> cagnottes;
+
+  /// Tous les événements, même masqués.
+  final List<Evenement> evenements;
+
+  Cagnotte cagnotte(String id) => cagnottes.firstWhere((c) => c.id == id);
+  Evenement evenement(String id) => evenements.firstWhere((e) => e.id == id);
 
   /// Opérations qui comptent.
   late final List<Operation> actives = [
@@ -121,6 +133,8 @@ class Changement {
     this.operations = const [],
     this.corrections = const [],
     this.photos = const [],
+    this.cagnottes = const [],
+    this.evenements = const [],
   });
 
   final Famille famille;
@@ -134,4 +148,8 @@ class Changement {
   final List<Operation> operations;
   final List<Correction> corrections;
   final List<Photo> photos;
+
+  /// Cagnottes et événements à ajouter ou à remplacer.
+  final List<Cagnotte> cagnottes;
+  final List<Evenement> evenements;
 }

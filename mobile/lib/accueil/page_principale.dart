@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../cagnottes/page_cagnotte_modifier.dart';
+import '../cagnottes/page_cagnottes.dart';
+import '../cagnottes/page_evenements.dart';
 import '../caisse/page_solde_depart.dart';
 import '../cotifam.dart';
 import '../cotisations/gestion_cotisations.dart';
@@ -36,13 +39,24 @@ class _PagePrincipaleState extends State<PagePrincipale> {
         foregroundColor: Colors.white,
         title: Text('Famille ${app.registre.famille.nom}'),
       ),
-      floatingActionButton: _onglet == 1 && app.registre.peut(Droit.administrer)
-          ? FloatingActionButton.extended(
-              onPressed: () => ouvrir<void>(context, PageMembre(app: app)),
-              icon: const Icon(Icons.person_add),
-              label: const Text('Ajouter un membre'),
-            )
-          : null,
+      floatingActionButton: switch (_onglet) {
+        1 when app.registre.peut(Droit.administrer) =>
+          FloatingActionButton.extended(
+            key: const ValueKey('ajouter-membre'),
+            onPressed: () => ouvrir<void>(context, PageMembre(app: app)),
+            icon: const Icon(Icons.person_add),
+            label: const Text('Ajouter un membre'),
+          ),
+        2 when app.registre.peut(Droit.tenirCaisse) =>
+          FloatingActionButton.extended(
+            key: const ValueKey('nouvelle-cagnotte'),
+            onPressed: () =>
+                ouvrir<void>(context, PageCagnotteModifier(app: app)),
+            icon: const Icon(Icons.add),
+            label: const Text('Nouvelle cagnotte'),
+          ),
+        _ => null,
+      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _onglet,
         onDestinationSelected: (i) => setState(() {
@@ -59,6 +73,11 @@ class _PagePrincipaleState extends State<PagePrincipale> {
             icon: Icon(Icons.group_outlined),
             selectedIcon: Icon(Icons.group),
             label: 'Membres',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.volunteer_activism_outlined),
+            selectedIcon: Icon(Icons.volunteer_activism),
+            label: 'Cagnottes',
           ),
           NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Plus'),
         ],
@@ -81,6 +100,7 @@ class _PagePrincipaleState extends State<PagePrincipale> {
                 aRelancer: _aRelancer,
                 filtrer: (v) => setState(() => _aRelancer = v),
               ),
+              2 => PageCagnottes(app: app),
               _ => _Plus(app: app),
             },
           ),
@@ -115,6 +135,13 @@ class _Plus extends StatelessWidget {
               'Solde de départ',
               'L’argent déjà présent avant Cotifam',
               PageSoldeDepart(app: app),
+            ),
+          if (peut(Droit.tenirCaisse))
+            (
+              Icons.event_outlined,
+              'Événements',
+              'La liste proposée pour les cagnottes',
+              PageEvenements(app: app),
             ),
           (
             Icons.history,

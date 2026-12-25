@@ -51,7 +51,7 @@ class _PageDeplacementState extends State<PageDeplacement> {
 
   @override
   Widget build(BuildContext context) => PageFormulaire(
-    titre: _ancien == null ? 'Déplacer de l’argent' : 'Corriger',
+    titre: _ancien == null ? 'Déplacer de l’argent' : 'Corriger le déplacement',
     bouton: _ancien == null ? 'Enregistrer' : 'Corriger',
     confirmer: () => accepterSortie(
       context,

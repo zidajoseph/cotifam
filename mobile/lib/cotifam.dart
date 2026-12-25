@@ -1,3 +1,4 @@
+import 'cagnottes/gestion_cagnottes.dart';
 import 'caisse/gestion_caisse.dart';
 import 'cotisations/bilan.dart';
 import 'cotisations/gestion_cotisations.dart';
@@ -20,6 +21,7 @@ class Cotifam {
   late final cotisations = GestionCotisations(registre);
   late final famille = GestionFamille(registre, cotisations);
   late final caisse = GestionCaisse(registre);
+  late final cagnottes = GestionCagnottes(registre, caisse);
   late final sauvegarde = GestionSauvegarde(registre, cotisations, fichiers);
 
   Bilan get bilan => Bilan(registre.donnees, registre.aujourdhui);

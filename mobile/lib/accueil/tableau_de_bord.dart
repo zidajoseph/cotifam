@@ -33,8 +33,9 @@ class TableauDeBord extends StatelessWidget {
     final operations = d.principales(null);
     final poches = {
       for (final p in app.caisse.poches)
-        if ((d.pochesDe(null)[p] ?? 0) != 0) p: d.pochesDe(null)[p]!,
+        if ((d.poches[p] ?? 0) != 0) p: d.poches[p]!,
     };
+    final cagnottes = d.cagnottes.fold(0, (t, c) => t + d.solde(c.id));
     final caisse = app.registre.peut(Droit.tenirCaisse);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -95,6 +96,8 @@ class TableauDeBord extends StatelessWidget {
         if (poches.isNotEmpty) ...[
           const SizedBox(height: 24),
           const TitreSection('Où est l’argent'),
+          if (cagnottes != 0)
+            Text('Dont ${afficherMontant(cagnottes)} pour les cagnottes.'),
           for (final MapEntry(key: numero, value: solde) in poches.entries)
             LigneDetail(nommerPoche(d.famille, numero), afficherMontant(solde)),
         ],

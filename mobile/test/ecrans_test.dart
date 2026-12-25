@@ -1,10 +1,10 @@
 import 'package:cotifam/famille/modeles.dart';
-import 'package:cotifam/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'outils.dart';
+import 'outils_ecran.dart';
 
 void main() {
   // Un appui qui tombe à côté doit faire échouer le test.
@@ -18,43 +18,13 @@ void main() {
 
   Famille famille() => t.app.registre.famille;
 
-  Future<void> afficher(WidgetTester tester) async {
-    await tester.pumpWidget(CotifamApp(key: UniqueKey(), app: t.app));
-    await tester.pumpAndSettle();
-  }
-
   Future<void> avecFamille(WidgetTester tester) => tester.runAsync(() async {
     await t.creer();
     await t.ajouter('Boukary Sawadogo', palier: 'B', numeros: ['70000004']);
   });
 
-  /// Laisse la base et les fichiers travailler : chaque lecture ou écriture
-  /// réelle a besoin d'un tour.
-  Future<void> attendre(WidgetTester tester) async {
-    for (var i = 0; i < 25; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 1)),
-      );
-      await tester.idle();
-    }
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> toucher(WidgetTester tester, Finder cible) async {
-    // Un champ actif ramènerait la page à lui.
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(cible);
-    await tester.pumpAndSettle();
-    await tester.tap(cible);
-    await attendre(tester);
-  }
-
-  Future<void> ecrire(WidgetTester tester, String champ, String texte) =>
-      tester.enterText(find.byKey(ValueKey(champ)), texte);
-
   testWidgets('créer la famille puis ajouter un membre', (tester) async {
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Créer ma famille'));
 
     // Sans nom, rien n'est créé.
@@ -96,7 +66,7 @@ void main() {
     tester,
   ) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Membres'));
     await toucher(tester, find.text('Aminata Sawadogo'));
     await toucher(tester, find.text('Modifier la fiche'));
@@ -121,7 +91,7 @@ void main() {
   testWidgets('choisir les paliers à la création, puis les quitter', (
     tester,
   ) async {
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Créer ma famille'));
     await tester.enterText(find.byKey(const ValueKey('nom-famille')), 'Kaboré');
     await tester.enterText(find.byKey(const ValueKey('mon-nom')), 'Rasmata');
@@ -143,7 +113,7 @@ void main() {
 
   testWidgets('retirer un membre demande confirmation', (tester) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Membres'));
     await toucher(tester, find.text('Boukary Sawadogo'));
     await toucher(tester, find.text('Modifier la fiche'));
@@ -160,7 +130,7 @@ void main() {
     tester,
   ) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Membres'));
     await toucher(tester, find.text('Boukary Sawadogo'));
     await toucher(tester, find.text('Modifier la fiche'));
@@ -175,7 +145,7 @@ void main() {
     tester,
   ) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Aucune sauvegarde pour le moment'));
 
     // Menu de partage fermé : rien n'est compté comme sauvegardé.
@@ -198,7 +168,7 @@ void main() {
         fichiers: ancien.fichiers,
       );
     }))!;
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Restaurer une sauvegarde'));
     expect(find.text('2 membres'), findsOneWidget);
     expect(t.app.registre.donneesOuNul, isNull);
@@ -212,7 +182,7 @@ void main() {
     tester,
   ) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Plus'));
     await toucher(tester, find.text('Sauvegarde'));
     t.fichiers.octets = Uint8List.fromList(List.filled(200, 7));
@@ -225,7 +195,7 @@ void main() {
     tester,
   ) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Aucune sauvegarde pour le moment'));
     await toucher(tester, find.byType(SwitchListTile));
     await tester.enterText(find.byKey(const ValueKey('mot-de-passe')), 'court');
@@ -238,13 +208,9 @@ void main() {
   testWidgets('petit écran et grands caractères ne débordent pas', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 480);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    petitEcran(tester);
 
-    await afficher(tester);
+    await afficher(tester, t);
     expect(tester.takeException(), isNull);
     await toucher(tester, find.text('Créer ma famille'));
     expect(tester.takeException(), isNull);
@@ -259,17 +225,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await toucher(tester, find.byType(BackButton));
     // Chaque écran, sur le plus petit téléphone et le plus gros texte.
-    Future<void> visiter(String bouton) async {
-      await tester.scrollUntilVisible(
-        find.text(bouton),
-        80,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await toucher(tester, find.text(bouton));
-      expect(tester.takeException(), isNull, reason: bouton);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-    }
+    Future<void> visiter(String bouton) => visiterPage(tester, bouton);
 
     for (final bouton in [
       'Enregistrer un paiement',
@@ -299,7 +255,7 @@ void main() {
   });
 
   testWidgets('les textes restent lisibles', (tester) async {
-    await afficher(tester);
+    await afficher(tester, t);
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await avecFamille(tester);
     await tester.pumpAndSettle();
@@ -318,7 +274,7 @@ void main() {
             ),
       ),
     );
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Enregistrer un paiement'));
     await toucher(tester, find.text('Remplir avec un SMS'));
     await ecrire(tester, 'sms', 'Bonjour');
@@ -378,7 +334,7 @@ void main() {
         date: DateTime.utc(2026, 12),
       ),
     );
-    await afficher(tester);
+    await afficher(tester, t);
     expect(find.text(afficherMontant(10000)), findsWidgets);
     await toucher(tester, find.text('Dépense'));
     await ecrire(tester, 'montant', '12000');
@@ -414,7 +370,7 @@ void main() {
 
   testWidgets('dispenser un membre, puis lever la dispense', (tester) async {
     await avecFamille(tester);
-    await afficher(tester);
+    await afficher(tester, t);
     await toucher(tester, find.text('Membres'));
     await toucher(tester, find.text('Reste à payer (2)'));
     await toucher(tester, find.text('Boukary Sawadogo'));

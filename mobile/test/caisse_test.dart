@@ -19,7 +19,7 @@ void main() {
   Compte compte(String nom) =>
       t.app.registre.donnees.compte(t.membre(nom), t.app.registre.aujourdhui);
   Future<Operation> payer(String nom, int montant, {String? reference}) =>
-      caisse().recevoirCotisation(
+      caisse().recevoir(
         membreId: t.membre(nom).id,
         montant: montant,
         date: t.app.registre.aujourdhui,
@@ -112,7 +112,7 @@ void main() {
       // Une erreur de saisie se corrige, l'ancienne ligne reste visible.
       final faux = await payer('Rasmata', 72000);
       expect(compte('Rasmata').etat, Etat.enAvance);
-      final juste = await caisse().recevoirCotisation(
+      final juste = await caisse().recevoir(
         membreId: t.membre('Rasmata').id,
         montant: 27000,
         date: _jour(2027, 5, 5),
@@ -288,7 +288,7 @@ void main() {
       final avant = await t.textes();
       await expectLater(payer('Aminata Sawadogo', 0), _regle);
       await expectLater(
-        caisse().recevoirCotisation(
+        caisse().recevoir(
           membreId: t.membre('Aminata Sawadogo').id,
           montant: 1000,
           date: _jour(2026, 12, 6),
@@ -313,7 +313,7 @@ void main() {
 
     test('retenir le numéro lu dans un SMS', () async {
       await t.creer();
-      await caisse().recevoirCotisation(
+      await caisse().recevoir(
         membreId: t.membre('Aminata Sawadogo').id,
         montant: 1000,
         date: _jour(2026, 12, 1),

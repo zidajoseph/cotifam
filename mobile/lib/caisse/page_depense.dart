@@ -29,8 +29,7 @@ Future<bool> accepterSortie(
       operations.fold(0, (total, o) => total - o.montant);
   final solde = d.solde(cagnotteId) + rendu(groupe);
   final poche =
-      (d.pochesDe(cagnotteId)[numero] ?? 0) +
-      rendu(groupe.where((o) => o.numero == numero));
+      (d.poches[numero] ?? 0) + rendu(groupe.where((o) => o.numero == numero));
   final lieu = nommerPoche(d.famille, numero);
   final texte = changeLeSolde && sortie > solde
       ? '${cagnotteId == null ? 'La caisse' : 'La cagnotte'} ne contient que '

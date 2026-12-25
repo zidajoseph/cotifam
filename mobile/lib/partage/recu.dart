@@ -67,7 +67,7 @@ class PageRecu extends StatelessWidget {
           aide:
               'Pour le groupe : ni le nom, ni le montant, qui pourrait '
               'trahir le palier.',
-          image: _RecuAnonyme(app: app),
+          image: _RecuAnonyme(app: app, cagnotteId: paiement.cagnotteId),
         ),
       ],
     );
@@ -100,12 +100,18 @@ class _RecuNominatif extends StatelessWidget {
           ),
         ),
         Text(
-          f.membre(paiement.membreId!).nom,
+          paiement.membreId == null
+              ? paiement.tiers!
+              : f.membre(paiement.membreId!).nom,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         const Divider(height: 32),
-        if (paiement.type == TypeOperation.cotisation)
-          LigneImage('Pour', periodesPayees(donnees, paiement)),
+        LigneImage(
+          'Pour',
+          paiement.cagnotteId == null
+              ? periodesPayees(donnees, paiement)
+              : 'Cagnotte ${donnees.cagnotte(paiement.cagnotteId!).titre}',
+        ),
         LigneImage('Payé le', afficherJour(paiement.date)),
         if (paiement.origine case final origine?)
           LigneImage('Montant envoyé', origine),
@@ -118,13 +124,20 @@ class _RecuNominatif extends StatelessWidget {
 }
 
 class _RecuAnonyme extends StatelessWidget {
-  const _RecuAnonyme({required this.app});
+  const _RecuAnonyme({required this.app, required this.cagnotteId});
 
   final Cotifam app;
+  final String? cagnotteId;
 
   @override
   Widget build(BuildContext context) {
     final bilan = app.bilan;
+    final cagnotte = cagnotteId == null
+        ? null
+        : app.registre.donnees.cagnotte(cagnotteId!);
+    final donateurs = cagnotte == null
+        ? 0
+        : app.cagnottes.bilan(cagnotte).donateurs;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -133,15 +146,22 @@ class _RecuAnonyme extends StatelessWidget {
           'Famille ${app.registre.famille.nom}',
           style: const TextStyle(color: Couleurs.texteDoux),
         ),
-        const Text(
-          'Une cotisation vient d’être reçue. Merci !',
-          style: TextStyle(
+        Text(
+          cagnotte == null
+              ? 'Une cotisation vient d’être reçue. Merci !'
+              : 'Une participation vient d’être reçue. Merci !',
+          style: const TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w700,
             color: Couleurs.bordeaux,
           ),
         ),
-        if (bilan.periode case final periode?)
+        if (cagnotte != null)
+          Text(
+            'Cagnotte ${cagnotte.titre} : $donateurs '
+            '${donateurs > 1 ? 'personnes ont' : 'personne a'} déjà participé.',
+          )
+        else if (bilan.periode case final periode?)
           Text(
             '${bilan.enRegle} ${bilan.enRegle > 1 ? 'membres' : 'membre'} sur '
             '${bilan.cotisants} ${bilan.enRegle > 1 ? 'sont' : 'est'} à jour '

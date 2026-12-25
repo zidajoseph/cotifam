@@ -7,7 +7,7 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 | 1 | Famille, sauvegarde, livraison | En cours : clé de signature et essai sur téléphone |
 | 2 | Cotisations et paiements | Fait, sauf vrais formats de SMS et essai sur téléphone |
 | 3 | Dépenses et tableau de bord | Fait, à essayer sur téléphone |
-| 4 | Cagnottes par événement | À faire |
+| 4 | Cagnottes par événement | Fait, à essayer sur téléphone |
 | 5 | Partages et rappels | À faire |
 | 6 | Utilisateurs sur le téléphone | À faire |
 | 7 | Famille pilote et Google Play | À faire |
@@ -85,15 +85,16 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 
 ## Étape 4. Cagnottes par événement
 
-- [ ] Événements prédéfinis : mariage, dot, naissance ou baptême, décès, maladie, scolarité, fête, voyage ou pèlerinage, travaux, aide d'urgence
-- [ ] Événements ajoutés, renommés ou masqués par la famille
-- [ ] Création : titre, personne concernée, objectif et date limite facultatifs, participants
-- [ ] Participation libre, à montant fixe ou par palier
-- [ ] Paiements à la main ou par SMS, contributeurs hors de la famille
-- [ ] Dépenses avec justificatif, comptées à part de la caisse commune
-- [ ] Progression, participants, relance de ceux qui restent
-- [ ] Clôture : reste remis à la personne ou versé dans la caisse, bilan à partager
-- [ ] Réouverture, notée dans l'historique
+- [x] Événements prédéfinis : mariage, dot, naissance ou baptême, décès, maladie, scolarité, fête, voyage ou pèlerinage, travaux, aide d'urgence
+- [x] Événements ajoutés, renommés ou masqués par la famille
+- [x] Création : titre, personne concernée, objectif et date limite facultatifs, participants
+- [x] Participation libre, à montant fixe ou par palier
+- [x] Paiements à la main ou par SMS, contributeurs hors de la famille
+- [x] Dépenses avec justificatif, comptées à part de la caisse commune
+- [x] Progression et participants
+- [ ] Relance de ceux qui restent (avec l'étape 5)
+- [x] Clôture : reste remis à la personne ou versé dans la caisse, bilan à partager
+- [x] Réouverture, notée dans l'historique
 
 *Fini quand :* une cagnotte va de la création à la clôture sans fausser la caisse commune.
 

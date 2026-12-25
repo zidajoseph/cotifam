@@ -11,18 +11,21 @@ import '../famille/telephone.dart';
 import '../theme.dart';
 import 'lecture_sms.dart';
 
-/// Enregistre le paiement d'un membre, à la main ou à partir d'un SMS.
+/// Enregistre une cotisation ou une participation à une cagnotte, à la main ou
+/// à partir d'un SMS.
 /// Avec [remplace], corrige un paiement déjà enregistré.
 class PagePaiement extends StatefulWidget {
   const PagePaiement({
     super.key,
     required this.app,
     this.membre,
+    this.cagnotteId,
     this.remplace,
   });
 
   final Cotifam app;
   final Membre? membre;
+  final String? cagnotteId;
   final Operation? remplace;
 
   @override
@@ -32,7 +35,13 @@ class PagePaiement extends StatefulWidget {
 class _PagePaiementState extends State<PagePaiement> {
   late final _famille = widget.app.registre.famille;
   late final _ancien = widget.remplace;
-  late String? _membreId = _ancien?.membreId ?? widget.membre?.id;
+  late String? _cagnotteId = _ancien?.cagnotteId ?? widget.cagnotteId;
+
+  /// Vide si la personne n'est pas membre, `null` si rien n'est choisi.
+  late String? _membreId = _ancien == null
+      ? widget.membre?.id
+      : _ancien.membreId ?? '';
+  late final _tiers = TextEditingController(text: _ancien?.tiers);
   late final _montant = TextEditingController(
     text: ecrireMontant(_ancien?.montant),
   );
@@ -56,7 +65,15 @@ class _PagePaiementState extends State<PagePaiement> {
     return widget.app.caisse.poches.nonNulls.firstOrNull;
   }
 
-  Membre? get _membre => _membreId == null ? null : _famille.membre(_membreId!);
+  Membre? get _membre =>
+      (_membreId ?? '').isEmpty ? null : _famille.membre(_membreId!);
+
+  /// Cagnottes ouvertes, et celle du paiement corrigé.
+  late final Map<String, String> _destinations = {
+    '': 'Cotisation',
+    for (final c in widget.app.registre.donnees.cagnottes)
+      if (c.ouverte || c.id == _cagnotteId) c.id: 'Cagnotte ${c.titre}',
+  };
 
   bool get _peutRetenir =>
       _numeroLu != null &&
@@ -65,7 +82,7 @@ class _PagePaiementState extends State<PagePaiement> {
 
   @override
   void dispose() {
-    for (final c in [_montant, _reference, _origine, _motif]) {
+    for (final c in [_tiers, _montant, _reference, _origine, _motif]) {
       c.dispose();
     }
     super.dispose();
@@ -87,6 +104,7 @@ class _PagePaiementState extends State<PagePaiement> {
       _retenir = true;
       _numero ??= widget.app.caisse.poches.nonNulls.firstOrNull;
       if (trouves.length == 1) _membreId = trouves.single.id;
+      if (trouves.isEmpty && lu.nom != null) _tiers.text = lu.nom!;
       _constat = switch (trouves) {
         [final m] => 'Paiement de ${m.nom}, reconnu grâce au SMS.',
         [_, ...] =>
@@ -109,8 +127,10 @@ class _PagePaiementState extends State<PagePaiement> {
   Operation? _enregistree;
 
   Future<void> _enregistrer() async {
-    _enregistree = await widget.app.caisse.recevoirCotisation(
-      membreId: _membreId!,
+    _enregistree = await widget.app.caisse.recevoir(
+      membreId: _membre?.id,
+      tiers: _tiers.text,
+      cagnotteId: _cagnotteId,
       montant: lireMontant(_montant.text),
       date: _date,
       numero: _numero,
@@ -141,17 +161,35 @@ class _PagePaiementState extends State<PagePaiement> {
           label: const Text('Remplir avec un SMS'),
         ),
       if (_constat case final constat?) Encadre(constat),
+      if (_destinations.length > 1)
+        ChampChoix<String>(
+          titre: 'Pour',
+          valeur: _cagnotteId ?? '',
+          choix: _destinations,
+          changer: (v) => setState(() {
+            _cagnotteId = v == '' ? null : v;
+            if (_cagnotteId == null && _membreId == '') _membreId = null;
+          }),
+        ),
       ChampChoix<String>(
-        key: ValueKey('membre-$_membreId'),
-        titre: 'Membre',
+        key: ValueKey('membre-$_membreId-${_cagnotteId == null}'),
+        titre: _cagnotteId == null ? 'Membre' : 'De la part de',
         valeur: _membreId,
         obligatoire: true,
         choix: {
           for (final m in _famille.membres)
             if (m.actif || m.id == _membreId) m.id: m.nom,
+          if (_cagnotteId != null) '': 'Une personne hors de la famille',
         },
         changer: (v) => setState(() => _membreId = v),
       ),
+      if (_membreId == '')
+        ChampTexte(
+          key: const ValueKey('tiers'),
+          titre: 'Nom de cette personne',
+          controleur: _tiers,
+          majuscules: TextCapitalization.words,
+        ),
       if (_peutRetenir)
         Interrupteur(
           titre: 'Retenir le ${afficherNumero(_numeroLu!)}',

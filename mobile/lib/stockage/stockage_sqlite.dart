@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as chemins;
 import 'package:sqflite/sqflite.dart';
 
+import '../cagnottes/modeles.dart';
 import '../caisse/modeles.dart';
 import '../dates.dart';
 import '../famille/modeles.dart';
@@ -19,7 +21,7 @@ class StockageSqlite implements Stockage {
 
   /// Une fonction par version de la base, dans l'ordre. Une version livrée ne
   /// se modifie plus : tout changement s'ajoute à la fin.
-  static final _migrations = [_version1, _version2, _version3];
+  static final _migrations = [_version1, _version2, _version3, _version4];
 
   static const _tablesProtegees = [
     'historique',
@@ -181,6 +183,40 @@ class StockageSqlite implements Stockage {
     await lot.commit(noResult: true);
   }
 
+  static Future<void> _version4(Database db) async {
+    final lot = db.batch()
+      ..execute('''
+        CREATE TABLE evenement (
+          id TEXT PRIMARY KEY,
+          famille_id TEXT NOT NULL REFERENCES famille(id),
+          nom TEXT NOT NULL,
+          masque INTEGER NOT NULL
+        )''')
+      ..execute('''
+        CREATE TABLE cagnotte (
+          id TEXT PRIMARY KEY,
+          famille_id TEXT NOT NULL REFERENCES famille(id),
+          titre TEXT NOT NULL,
+          evenement_id TEXT NOT NULL,
+          membre_id TEXT REFERENCES membre(id),
+          personne TEXT,
+          objectif INTEGER,
+          limite TEXT,
+          participation TEXT NOT NULL,
+          montants TEXT NOT NULL,
+          cree_le TEXT NOT NULL,
+          close_le TEXT
+        )''')
+      ..execute('''
+        CREATE TABLE participant (
+          cagnotte_id TEXT NOT NULL REFERENCES cagnotte(id),
+          membre_id TEXT NOT NULL REFERENCES membre(id),
+          attendu INTEGER,
+          PRIMARY KEY (cagnotte_id, membre_id)
+        )''');
+    await lot.commit(noResult: true);
+  }
+
   /// Interdit de modifier ou d'effacer les lignes d'une table.
   static void _proteger(Batch lot, String table) {
     for (final action in ['UPDATE', 'DELETE']) {
@@ -199,8 +235,12 @@ class StockageSqlite implements Stockage {
     if (famille == null) return null;
     final operations = await _base.query('operation', orderBy: 'rang');
     final corrections = await _base.query('correction');
+    final cagnottes = await _lireCagnottes(_base);
+    final evenements = await _lireEvenements(_base);
     return Donnees(
       famille: famille,
+      cagnottes: cagnottes,
+      evenements: evenements,
       periodes: [
         for (final p in await _base.query('periode', orderBy: 'debut'))
           Periode(
@@ -249,6 +289,53 @@ class StockageSqlite implements Stockage {
           ),
       },
     );
+  }
+
+  /// Événements prédéfinis, avec les changements et les ajouts de la famille.
+  static Future<List<Evenement>> _lireEvenements(Database base) async {
+    final propres = {
+      for (final e in await base.query('evenement', orderBy: 'rowid'))
+        e['id']! as String: Evenement(
+          id: e['id']! as String,
+          nom: e['nom']! as String,
+          masque: e['masque'] == 1,
+        ),
+    };
+    return [
+      for (final e in evenementsPredefinis) propres.remove(e.id) ?? e,
+      ...propres.values,
+    ];
+  }
+
+  static Future<List<Cagnotte>> _lireCagnottes(Database base) async {
+    final participants = await base.query('participant', orderBy: 'rowid');
+    return [
+      for (final c in await base.query('cagnotte', orderBy: 'rowid'))
+        Cagnotte(
+          id: c['id']! as String,
+          titre: c['titre']! as String,
+          evenementId: c['evenement_id']! as String,
+          membreId: c['membre_id'] as String?,
+          personne: c['personne'] as String?,
+          objectif: c['objectif'] as int?,
+          limite: _jourOuNul(c['limite']),
+          participation: Participation.values.byName(
+            c['participation']! as String,
+          ),
+          montants: (jsonDecode(c['montants']! as String) as Map)
+              .cast<String, int>(),
+          creeLe: DateTime.parse(c['cree_le']! as String),
+          closeLe: switch (c['close_le']) {
+            final String date => DateTime.parse(date),
+            _ => null,
+          },
+          participants: {
+            for (final p in participants)
+              if (p['cagnotte_id'] == c['id'])
+                p['membre_id']! as String: p['attendu'] as int?,
+          },
+        ),
+    ];
   }
 
   static DateTime? _jourOuNul(Object? valeur) =>
@@ -342,6 +429,43 @@ class StockageSqlite implements Stockage {
           'montant': e.montant,
           'dispense': e.dispense,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      for (final e in changement.evenements) {
+        await _ecraser(t, 'evenement', {
+          ...dansFamille,
+          'id': e.id,
+          'nom': e.nom,
+          'masque': e.masque ? 1 : 0,
+        });
+      }
+      for (final c in changement.cagnottes) {
+        await _ecraser(t, 'cagnotte', {
+          ...dansFamille,
+          'id': c.id,
+          'titre': c.titre,
+          'evenement_id': c.evenementId,
+          'membre_id': c.membreId,
+          'personne': c.personne,
+          'objectif': c.objectif,
+          'limite': _ecrireOuNul(c.limite),
+          'participation': c.participation.name,
+          'montants': jsonEncode(c.montants),
+          'cree_le': c.creeLe.toUtc().toIso8601String(),
+          'close_le': c.closeLe?.toUtc().toIso8601String(),
+        });
+        await t.delete(
+          'participant',
+          where: 'cagnotte_id = ?',
+          whereArgs: [c.id],
+        );
+        for (final MapEntry(key: id, value: attendu)
+            in c.participants.entries) {
+          await t.insert('participant', {
+            'cagnotte_id': c.id,
+            'membre_id': id,
+            'attendu': attendu,
+          });
+        }
       }
       for (final p in changement.photos) {
         await t.insert('photo', {'id': p.id, 'octets': p.octets});

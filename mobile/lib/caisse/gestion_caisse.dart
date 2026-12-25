@@ -69,10 +69,13 @@ class GestionCaisse {
     motifCorrection: motifCorrection,
   );
 
-  /// Paiement d'un membre pour sa cotisation. [retenirNumero] ajoute ce
-  /// numéro à sa fiche.
-  Future<Operation> recevoirCotisation({
-    required String membreId,
+  /// Cotisation d'un membre, ou participation à la cagnotte [cagnotteId], que
+  /// peut aussi donner une personne hors de la famille, [tiers].
+  /// [retenirNumero] ajoute ce numéro à la fiche du membre.
+  Future<Operation> recevoir({
+    String? membreId,
+    String? tiers,
+    String? cagnotteId,
     required int montant,
     required DateTime date,
     String? numero,
@@ -81,22 +84,34 @@ class GestionCaisse {
     String? retenirNumero,
     Operation? remplace,
     String? motifCorrection,
-  }) async => _enregistrer(
-    [
-      _nouvelle(
-        TypeOperation.cotisation,
-        montant: _positif(montant),
-        date: date,
-        numero: numero,
-        membreId: membreId,
-        reference: reference,
-        origine: origine,
-      ),
-    ],
-    remplace: remplace,
-    motifCorrection: motifCorrection,
-    retenir: retenirNumero == null ? null : (membreId, retenirNumero),
-  );
+  }) async {
+    if (membreId == null &&
+        (cagnotteId == null || (tiers ?? '').trim().isEmpty)) {
+      throw const Regle('Indique qui a payé.');
+    }
+    return _enregistrer(
+      [
+        _nouvelle(
+          cagnotteId == null
+              ? TypeOperation.cotisation
+              : TypeOperation.contribution,
+          montant: _positif(montant),
+          date: date,
+          numero: numero,
+          membreId: membreId,
+          cagnotteId: cagnotteId,
+          tiers: membreId == null ? tiers : null,
+          reference: reference,
+          origine: origine,
+        ),
+      ],
+      remplace: remplace,
+      motifCorrection: motifCorrection,
+      retenir: retenirNumero == null || membreId == null
+          ? null
+          : (membreId, retenirNumero),
+    );
+  }
 
   Future<Operation> depenser({
     required int montant,
@@ -188,10 +203,11 @@ class GestionCaisse {
   /// Annule une opération, et celles qui ont été enregistrées avec elle.
   Future<void> annuler(Operation operation, String motif) async {
     _registre.exiger(Droit.tenirCaisse);
+    _verifierOuverte(operation.cagnotteId);
     await _registre.ecrire(
       Changement(
         famille: _registre.famille,
-        corrections: _corriger(operation, motif, null),
+        corrections: corriger(operation, motif),
       ),
       ['Annulé : ${decrire(operation)}. Motif : ${motif.trim()}'],
     );
@@ -205,11 +221,18 @@ class GestionCaisse {
             if (o.lien == operation.lien) o,
         ];
 
-  List<Correction> _corriger(
+  void _verifierOuverte(String? cagnotteId) {
+    if (cagnotteId != null && !_donnees.cagnotte(cagnotteId).ouverte) {
+      throw const Regle('Cette cagnotte est close. Rouvre-la d’abord.');
+    }
+  }
+
+  /// Corrections du groupe de l'opération, à écrire dans un changement.
+  List<Correction> corriger(
     Operation operation,
-    String motif,
+    String motif, {
     String? remplaceePar,
-  ) {
+  }) {
     if (motif.trim().isEmpty) {
       throw const Regle('Indique le motif de la correction.');
     }
@@ -280,6 +303,8 @@ class GestionCaisse {
   }) async {
     _registre.exiger(Droit.tenirCaisse);
     final principale = operations.first;
+    _verifierOuverte(principale.cagnotteId);
+    _verifierOuverte(remplace?.cagnotteId);
     if (principale.date.isAfter(_registre.aujourdhui)) {
       throw const Regle('La date est dans le futur.');
     }
@@ -322,26 +347,30 @@ class GestionCaisse {
         operations: operations,
         corrections: remplace == null
             ? const []
-            : _corriger(remplace, motifCorrection ?? '', principale.id),
+            : corriger(
+                remplace,
+                motifCorrection ?? '',
+                remplaceePar: principale.id,
+              ),
       ),
       notes,
     );
     return principale;
   }
 
-  /// `Cotisation de Boukary, 10 000 F, Espèces`.
+  /// `Cotisation, Boukary, 10 000 F, Espèces`.
   String decrire(Operation o) {
     final f = _registre.famille;
-    final qui = o.membreId == null ? o.tiers : f.membre(o.membreId!).nom;
-    final quoi = switch (o.type) {
-      TypeOperation.cotisation ||
-      TypeOperation.contribution => '${o.type.titre}, $qui',
-      TypeOperation.depense => 'Dépense, ${o.motif}',
-      TypeOperation.deplacement => o.motif!,
-      _ => o.type.titre,
-    };
-    return '$quoi, ${afficherMontant(o.montant.abs())}'
-        '${o.type == TypeOperation.deplacement ? '' : ', '
-                  '${nommerPoche(f, o.numero)}'}';
+    final cagnotte = o.cagnotteId == null
+        ? null
+        : _donnees.cagnotte(o.cagnotteId!).titre;
+    return [
+      if (o.type == TypeOperation.deplacement) o.motif! else o.type.titre,
+      if (o.membreId != null) f.membre(o.membreId!).nom else ?o.tiers,
+      if (o.type == TypeOperation.depense) o.motif!,
+      if (cagnotte != null) 'cagnotte « $cagnotte »',
+      afficherMontant(o.montant.abs()),
+      if (o.type != TypeOperation.deplacement) nommerPoche(f, o.numero),
+    ].join(', ');
   }
 }

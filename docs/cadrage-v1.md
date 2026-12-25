@@ -65,6 +65,8 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 - Un nouveau membre cotise à partir de la période choisie. Un membre parti ne doit rien de nouveau.
 - Retard ou avance d'avant Cotifam : noté sur la fiche, sans changer le solde de la caisse.
 - Les soldes sont toujours calculés à partir des opérations. Un retrait ou un transfert déplace l'argent ; seuls les frais sortent de la caisse.
+- Une cagnotte a son propre solde. Son argent peut être sur les mêmes numéros que la caisse commune : l'accueil montre le total de chaque endroit.
+- À la clôture d'une cagnotte, son solde revient à zéro. Si elle a trop dépensé, la caisse commune couvre le manque. La rouvrir annule ce qui a été fait du reste.
 - Corriger ou annuler demande un motif. L'ancienne opération reste visible et ne compte plus.
 
 ## Technique
