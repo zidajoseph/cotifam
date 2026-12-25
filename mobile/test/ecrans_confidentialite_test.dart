@@ -1,4 +1,5 @@
 import 'package:cotifam/accueil/page_confidentialite.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,8 @@ void main() {
   testWidgets('lisible avant de créer une famille', (tester) async {
     await afficher(tester, t);
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+    // L'heure et la batterie, en clair sur le fond bordeaux.
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
     await toucher(tester, find.text('Confidentialité'));
     expect(find.text('Tout reste sur ce téléphone'), findsOneWidget);
     await expectLater(tester, meetsGuideline(textContrastGuideline));

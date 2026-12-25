@@ -44,6 +44,8 @@ timeout 600 bash -c '
   until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done
 '
 echo "Android $(adb shell getprop ro.build.version.release), $(adb shell wm size)"
+# Affiche le clavier de l'écran, même si le simulateur en déclare un autre.
+adb shell settings put secure show_ime_with_hard_keyboard 1
 adb logcat -c || true
 adb logcat > "$dossier/journal.txt" &
 taches+=($!)
@@ -58,7 +60,8 @@ operateur() {
       capture) capturer "$nom" ;;
       volet) adb shell cmd statusbar expand-notifications < /dev/null || adb shell service call statusbar 1 < /dev/null ;;
       retour) adb shell input keyevent 4 < /dev/null ;;
-      autoriser) adb shell pm grant "$application" android.permission.POST_NOTIFICATIONS < /dev/null || true ;;
+      # Sans effet avant Android 13, qui n'a pas cette autorisation.
+      autoriser) adb shell pm grant "$application" android.permission.POST_NOTIFICATIONS < /dev/null > /dev/null 2>&1 || true ;;
     esac
   done
 }

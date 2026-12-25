@@ -23,7 +23,9 @@ import '../test/grande_famille.dart';
 /// des codes sont ceux de l'application. Le menu de partage est remplacé, sauf
 /// dans le dernier essai.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // Dessine tout, comme en vrai, même pendant les attentes.
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
+      LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   final exterieur = ExterieurTest();
   late StockageSqlite stockage;
@@ -228,7 +230,9 @@ void main() {
     );
     await capturer(tester, '10-menu-de-partage');
     await operateur(tester, 'retour');
-    expect(await partage, isFalse);
+    // Le menu fermé compte comme un abandon, sauf si Android a déjà ouvert la
+    // seule application possible.
+    expect(await partage, const bool.fromEnvironment('PARTAGE_DIRECT'));
   }, skip: !Platform.isAndroid);
 }
 
@@ -236,10 +240,10 @@ Finder champ(String cle) => find.byKey(ValueKey(cle));
 
 /// Demande un geste au script, qui lit le journal du téléphone.
 Future<void> operateur(WidgetTester tester, String geste) async {
-  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pump(const Duration(seconds: 3));
   // ignore: avoid_print
   print('ESSAI $geste');
-  await tester.pump(const Duration(seconds: 6));
+  await tester.pump(const Duration(seconds: 4));
 }
 
 Future<void> capturer(WidgetTester tester, String nom) =>

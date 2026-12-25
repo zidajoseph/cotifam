@@ -39,9 +39,13 @@ jobs:
           - android: "7"
             image: system-images;android-24;default;x86_64
             modele: Nexus S
+            # Une seule application y reçoit les images : Android l'ouvre sans
+            # montrer de menu.
+            partage_direct: true
           - android: "16"
             image: system-images;android-36;google_apis;x86_64
             modele: pixel_6
+            partage_direct: false
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -53,7 +57,7 @@ jobs:
       - name: Récupérer les dépendances
         run: flutter pub get --enforce-lockfile
       - name: Construire l'application d'essai
-        run: flutter build apk --profile --target-platform android-x64 --target integration_test/parcours_test.dart
+        run: flutter build apk --profile --target-platform android-x64 --target integration_test/parcours_test.dart --dart-define=PARTAGE_DIRECT=${{ matrix.partage_direct }}
       - name: Construire l'APK livré
         run: flutter build apk --release --target-platform android-x64
       - name: Lancer le parcours
