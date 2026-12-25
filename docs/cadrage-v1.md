@@ -29,6 +29,13 @@
 | Numéros des membres | Chaque membre a une fiche avec un ou plusieurs numéros, visibles par toute la famille dans l'application. |
 | Rôles | Administrateur, trésorier, membre. |
 
+## Technique
+
+- Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.
+- Dépôt public sur GitHub. Aucun secret, vrai numéro ou SMS réel ne doit y figurer.
+- GitHub Actions contrôle le format, le code et les tests à chaque envoi, puis construit un APK de test.
+- Plus tard : une étiquette de version construira l'application signée et l'enverra en test interne sur Google Play. La mise en production restera manuelle.
+
 ## Enregistrement par copie de SMS
 
 1. Le trésorier copie le SMS de dépôt reçu et le colle dans Cotifa. L'application ne lit pas les SMS du téléphone.
@@ -70,5 +77,5 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 
 - Exemples réels de SMS de dépôt, anonymisés, pour chaque opérateur utilisé.
 - Famille pilote.
-- Android seul au départ, ou Android et iPhone ensemble.
+- Licence du code, si d'autres doivent pouvoir le réutiliser.
 - Taux de change pour la diaspora : taux fixe ou montant reçu en FCFA.
