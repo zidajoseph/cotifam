@@ -53,9 +53,17 @@ jobs:
         env:
           NUMERO: ${{ github.run_number }}
         run: flutter build apk --release --build-number="$NUMERO" --dart-define=VERSION="$NUMERO"
-      - uses: actions/upload-artifact@v6
+      - name: Vérifier la signature et nommer le fichier
+        env:
+          NUMERO: ${{ github.run_number }}
+        run: |
+          outils="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$outils/apksigner" verify --verbose build/app/outputs/flutter-apk/app-release.apk
+          mv build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/cotifam-test-$NUMERO.apk"
+      # Sans archive ZIP, l'APK s'ouvre directement sur le téléphone.
+      - uses: actions/upload-artifact@v7
         with:
-          name: cotifam-test-${{ github.run_number }}
-          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ runner.temp }}/cotifam-test-${{ github.run_number }}.apk
+          archive: false
           if-no-files-found: error
           retention-days: 14
