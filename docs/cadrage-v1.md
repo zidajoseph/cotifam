@@ -26,7 +26,7 @@
 | Diaspora | Un membre peut payer dans une autre devise. |
 | Dépenses | Toutes les sorties d'argent sont suivies, avec photo du justificatif. |
 | Numéros de dépôt | La personne qui garde les fonds peut avoir plusieurs numéros, chacun lié à un service (Orange Money, Moov Money, etc.). Ils figurent tous dans l'application, les rappels et le lien de visite. |
-| Numéros des membres | Chaque membre a une fiche avec un ou plusieurs numéros. |
+| Numéros des membres | Chaque membre a une fiche avec un ou plusieurs numéros, visibles par toute la famille dans l'application. |
 | Rôles | Administrateur, trésorier, membre. |
 
 ## Enregistrement par copie de SMS
@@ -52,7 +52,7 @@ Les formats réels des SMS burkinabè restent à collecter. Celui de la maquette
 
 ## Propositions à confirmer
 
-- Les numéros des membres ne sont visibles que par l'administrateur et le trésorier.
+- Les numéros des membres n'apparaissent pas sur le lien de visite, car celui-ci peut circuler hors de la famille.
 - Tout ajout ou retrait d'un numéro de dépôt est inscrit dans l'historique et signalé à la famille, pour éviter les fraudes.
 - Les montants reçus sont suivis par numéro de dépôt, pour faciliter les vérifications.
 - Le reçu anonyme n'indique pas le montant, car celui-ci peut trahir le palier, donc la personne.
