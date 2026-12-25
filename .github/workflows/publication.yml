@@ -1,0 +1,102 @@
+name: Fichier Google Play
+
+# Une étiquette comme v1.0.0 construit le fichier à déposer soi-même dans la
+# Play Console : rien n'est envoyé à Google. Sur une demande de fusion, une
+# construction d'essai vérifie que tout est prêt, sans la clé.
+on:
+  push:
+    tags: ["v*"]
+    branches: [claude/laughing-bell-txaiuo]
+  pull_request:
+    paths:
+      - "mobile/android/**"
+      - "mobile/pubspec.*"
+      - ".github/scripts/**"
+      - ".github/workflows/publication.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  aab:
+    name: ${{ github.ref_type == 'tag' && 'Fichier à publier' || 'Essai, non publiable' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Lire la version
+        id: version
+        env:
+          PUBLIER: ${{ github.ref_type == 'tag' }}
+          ETIQUETTE: ${{ github.ref_name }}
+        run: |
+          nom="$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\)+.*$/\1/p' pubspec.yaml)"
+          if [ -z "$nom" ]; then
+            echo "::error::La version de mobile/pubspec.yaml doit s'écrire comme 1.0.0+1."
+            exit 1
+          fi
+          if [ "$PUBLIER" = true ] && [ "$ETIQUETTE" != "v$nom" ]; then
+            printf "::error::L'étiquette doit être v%s, la version écrite dans mobile/pubspec.yaml.\n" "$nom"
+            exit 1
+          fi
+          # Google demande un numéro plus grand à chaque dépôt : 1.2.3 donne 10203.
+          IFS=. read -r a b c <<< "$nom"
+          echo "nom=$nom" >> "$GITHUB_OUTPUT"
+          echo "numero=$((a * 10000 + b * 100 + c))" >> "$GITHUB_OUTPUT"
+      - name: Préparer la clé de signature
+        if: github.ref_type == 'tag'
+        env:
+          CLE: ${{ secrets.ANDROID_CLE_BASE64 }}
+        run: |
+          if [ -z "$CLE" ]; then
+            echo "::error::Aucune clé de signature enregistrée : suis docs/signature.md, puis relance."
+            exit 1
+          fi
+          ../.github/scripts/preparer-cle.sh
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Installer Flutter
+        run: ../.github/scripts/installer-flutter.sh
+      - name: Récupérer les dépendances
+        run: flutter pub get --enforce-lockfile
+      - name: Lancer les tests
+        if: github.ref_type == 'tag'
+        run: flutter test
+      - name: Construire le fichier
+        env:
+          NOM: ${{ steps.version.outputs.nom }}
+          NUMERO: ${{ steps.version.outputs.numero }}
+          COTIFAM_CLE_MOT_DE_PASSE: ${{ github.ref_type == 'tag' && secrets.ANDROID_CLE_MOT_DE_PASSE || '' }}
+        run: flutter build appbundle --release --build-name="$NOM" --build-number="$NUMERO" --dart-define=VERSION="$NOM"
+      - name: Relire l'identifiant, la version et les autorisations
+        env:
+          NOM: ${{ steps.version.outputs.nom }}
+          NUMERO: ${{ steps.version.outputs.numero }}
+        run: ../.github/scripts/verifier-aab.sh build/app/outputs/bundle/release/app-release.aab "$NOM" "$NUMERO"
+      - name: Vérifier la signature
+        if: github.ref_type == 'tag'
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$aab"
+          ../.github/scripts/verifier-empreinte.sh \
+            "$(keytool -printcert -jarfile "$aab" | sed -n 's/^.*SHA256: //p' | head -1)"
+      - name: Nommer le fichier
+        env:
+          NOM: ${{ github.ref_type == 'tag' && format('cotifam-{0}.aab', steps.version.outputs.nom) || 'essai-ne-pas-publier.aab' }}
+        run: mv build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/$NOM"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/*.aab
+          archive: false
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 90 || 3 }}

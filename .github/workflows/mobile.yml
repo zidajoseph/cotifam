@@ -61,8 +61,7 @@ jobs:
             echo "::warning::Aucune clé enregistrée. Cet APK ne pourra pas remplacer le précédent sans désinstallation."
             exit 0
           fi
-          printf '%s' "$CLE" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/cotifam.jks"
-          echo "COTIFAM_CLE=$RUNNER_TEMP/cotifam.jks" >> "$GITHUB_ENV"
+          ../.github/scripts/preparer-cle.sh
           echo "signe=oui" >> "$GITHUB_OUTPUT"
       - name: Construire l'APK
         env:
@@ -76,15 +75,10 @@ jobs:
           outils="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           apk=build/app/outputs/flutter-apk/app-release.apk
           "$outils/apksigner" verify --verbose "$apk"
-          # L'empreinte est publique. Si elle changeait, les téléphones
-          # refuseraient la mise à jour.
+          # Avec une autre clé, les téléphones refuseraient la mise à jour.
           if [ -n "${COTIFAM_CLE:-}" ]; then
-            empreinte="$("$outils/apksigner" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1)"
-            echo "::notice title=Empreinte de la clé::$empreinte"
-            if [ -f android/empreinte-cle.txt ] && [ "$empreinte" != "$(tr -d '[:space:]' < android/empreinte-cle.txt)" ]; then
-              echo "::error::La clé de signature a changé."
-              exit 1
-            fi
+            ../.github/scripts/verifier-empreinte.sh \
+              "$("$outils/apksigner" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1)"
           fi
           mv "$apk" "$RUNNER_TEMP/cotifam-test-$NUMERO.apk"
       # Sans archive ZIP, l'APK s'ouvre directement sur le téléphone.
