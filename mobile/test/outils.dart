@@ -41,6 +41,14 @@ class ExterieurTest implements Exterieur {
     return avecWhatsapp;
   }
 
+  Uri? page;
+
+  @override
+  Future<bool> ouvrirPage(Uri page) async {
+    this.page = page;
+    return true;
+  }
+
   Uint8List? image;
 
   @override

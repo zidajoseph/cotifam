@@ -10,7 +10,7 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 | 4 | Cagnottes par événement | Fait, à essayer sur téléphone |
 | 5 | Partages et rappels | Fait, à essayer sur téléphone |
 | 6 | Utilisateurs sur le téléphone | Fait, à essayer sur téléphone |
-| 7 | Famille pilote et Google Play | À faire |
+| 7 | Famille pilote et Google Play | En cours : fiche prête, sauf nom d'éditeur et e-mail |
 
 ## Étape 1. Famille et protection des données
 
@@ -131,7 +131,8 @@ Une personne peut avoir les deux rôles.
 ## Étape 7. Famille pilote et Google Play
 
 - [ ] Essai par une vraie famille pendant au moins une échéance, puis corrections
-- [ ] Icône, textes de la fiche, politique de confidentialité
+- [x] Icône, images et textes de la [fiche](google-play/fiche.md), [politique de confidentialité](confidentialite.md), [réponses aux formulaires](google-play/declarations.md)
+- [ ] Nom d'éditeur et adresse e-mail dédiée, à compléter dans ces textes
 - [ ] Version signée construite par GitHub, envoyée en test interne
 - [ ] Mise en production, déclenchée à la main
 

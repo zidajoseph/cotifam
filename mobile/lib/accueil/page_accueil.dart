@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../cotifam.dart';
+import '../ecrans/formulaire.dart';
 import '../famille/page_creation.dart';
 import '../sauvegarde/page_restauration.dart';
 import '../theme.dart';
+import 'page_confidentialite.dart';
 
 /// Version affichée, fournie à la construction par `--dart-define=VERSION=...`.
 const versionApp = String.fromEnvironment('VERSION', defaultValue: 'locale');
@@ -86,6 +88,16 @@ class PageAccueil extends StatelessWidget {
                           style: textes.bodyMedium?.copyWith(
                             color: Couleurs.rosePale,
                           ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () => ouvrir<void>(
+                            context,
+                            PageConfidentialite(exterieur: app.exterieur),
+                          ),
+                          child: const Text('Confidentialité'),
                         ),
                       ],
                     ),

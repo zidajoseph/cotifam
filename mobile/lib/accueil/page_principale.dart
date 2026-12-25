@@ -16,6 +16,7 @@ import '../rappels/gestion_avis.dart';
 import '../registre.dart';
 import '../sauvegarde/page_sauvegarde.dart';
 import '../theme.dart';
+import 'page_confidentialite.dart';
 import 'tableau_de_bord.dart';
 
 /// Application ouverte sur une famille : les onglets du bas.
@@ -203,6 +204,12 @@ class _Plus extends StatelessWidget {
               'Mettre les données à l’abri, ou les retrouver',
               PageSauvegarde(sauvegarde: app.sauvegarde),
             ),
+          (
+            Icons.privacy_tip_outlined,
+            'Confidentialité',
+            'Ce que Cotifam garde, et où',
+            PageConfidentialite(exterieur: app.exterieur),
+          ),
         ])
           ListTile(
             leading: Icon(icone),

@@ -85,6 +85,10 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 - Limites : les données ne sont pas chiffrées sur le téléphone, et changer son horloge contourne l'attente. Le verrouillage du téléphone reste nécessaire.
 - Sans aucun code d'administrateur ni code de secours, les données ne s'ouvrent plus, même depuis une sauvegarde faite avec ces codes.
 
+## Confidentialité
+
+La [politique](confidentialite.md) et la page « Confidentialité » de l'application disent la même chose. Un changement dans les données gardées ou partagées modifie les deux, ainsi que les [déclarations Google Play](google-play/declarations.md).
+
 ## Technique
 
 - Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.

@@ -19,6 +19,9 @@ abstract interface class Exterieur {
   /// l'envoyer. Rend `false` si rien n'a pu s'ouvrir.
   Future<bool> whatsapp(String numero, String texte);
 
+  /// Ouvre une page web. Rend `false` si rien n'a pu s'ouvrir.
+  Future<bool> ouvrirPage(Uri page);
+
   /// Laisse choisir un fichier. Rend `null` si rien n'est choisi.
   Future<Uint8List?> choisir();
 
@@ -51,6 +54,10 @@ class ExterieurTelephone implements Exterieur {
     lienWhatsapp(numero, texte),
     mode: LaunchMode.externalApplication,
   );
+
+  @override
+  Future<bool> ouvrirPage(Uri page) =>
+      launchUrl(page, mode: LaunchMode.externalApplication);
 
   @override
   Future<Uint8List?> choisir() async =>
@@ -99,6 +106,9 @@ class ExterieurControle implements Exterieur {
     _registre.exiger(Droit.partager);
     return _exterieur.whatsapp(numero, texte);
   }
+
+  @override
+  Future<bool> ouvrirPage(Uri page) => _exterieur.ouvrirPage(page);
 
   @override
   Future<Uint8List?> choisir() => _exterieur.choisir();
