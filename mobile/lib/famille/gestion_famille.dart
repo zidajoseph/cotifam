@@ -80,7 +80,9 @@ class GestionFamille {
         ancien.admin == membre.admin &&
         ancien.tresorier == membre.tresorier &&
         ancien.actif == membre.actif;
-    _registre.exiger(seulementNumeros ? Droit.tenirCaisse : Droit.administrer);
+    if (!seulementNumeros || !_registre.peut(Droit.tenirCaisse)) {
+      _registre.exiger(Droit.administrer);
+    }
     if (notes.isEmpty) return;
 
     final membres = [
@@ -97,9 +99,18 @@ class GestionFamille {
     if (!membres.any((m) => m.actif && m.admin)) {
       throw const Regle('Il faut au moins un administrateur.');
     }
+    final codes = _registre.donnees.utilisateurs;
+    if (codes.isNotEmpty &&
+        !membres.any((m) => m.actif && m.admin && codes.containsKey(m.id))) {
+      throw const Regle('Il faut au moins un administrateur avec un code.');
+    }
     await _registre.ecrire(
       _cotisations.pourMembre(
-        f.copie(membres: membres),
+        f.copie(
+          membres: membres,
+          // Le téléphone a changé de mains.
+          moi: membre.id == f.moi && !membre.actif ? _registre.acteur.id : null,
+        ),
         membre,
         desMaintenant: palierDesMaintenant,
       ),
@@ -108,7 +119,8 @@ class GestionFamille {
   }
 
   Future<void> faireQuitter(Membre membre) async {
-    if (membre.id == _registre.famille.moi) {
+    _registre.exiger(Droit.administrer);
+    if (membre.id == _registre.acteur.id) {
       throw const Regle('Tu ne peux pas te retirer toi-même.');
     }
     if (membre.tresorier) {

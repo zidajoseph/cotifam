@@ -75,6 +75,16 @@ Certaines de ces décisions attendent le serveur, comme indiqué plus haut.
 - Le message et l'image du groupe ne nomment personne en retard. L'image des responsables donne le détail.
 - Les notifications sont facultatives et propres à chaque téléphone : 3 jours avant la date limite, puis le lendemain s'il reste des paiements. Elles couvrent aussi les cagnottes. Une restauration les désactive, il faut les réactiver.
 
+## Codes d'accès sur un téléphone partagé
+
+- Facultatif : sans aucun code, l'application s'ouvre directement et tout est permis.
+- Le premier code est celui d'un administrateur. Un code de secours s'affiche alors une seule fois. Il ne sert qu'une fois, puis un autre le remplace.
+- Les droits viennent du rôle du membre : administrateur, trésorier, les deux, ou consultation seule. Chaque action les vérifie, pas seulement les boutons.
+- L'application se verrouille après 3 minutes en arrière-plan, et après une restauration.
+- Après 5 erreurs : attente de 30 secondes, doublée à chaque nouvelle erreur, jusqu'à une heure. Elle survit à un redémarrage.
+- Limites : les données ne sont pas chiffrées sur le téléphone, et changer son horloge contourne l'attente. Le verrouillage du téléphone reste nécessaire.
+- Sans aucun code d'administrateur ni code de secours, les données ne s'ouvrent plus, même depuis une sauvegarde faite avec ces codes.
+
 ## Technique
 
 - Application mobile en Flutter, dans `mobile/`. Android d'abord, iPhone ensuite avec le même code.

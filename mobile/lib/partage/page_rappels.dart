@@ -124,7 +124,6 @@ class _PageRappelState extends State<PageRappel> {
 
   Future<void> _envoyer(String? numero) async {
     final reussi = await tenter(context, () async {
-      widget.app.registre.exiger(Droit.partager);
       if (numero == null) {
         await widget.app.exterieur.partagerTexte(_texte.text);
       } else if (!await widget.app.exterieur.whatsapp(numero, _texte.text)) {

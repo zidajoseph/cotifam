@@ -123,12 +123,13 @@ class _PageSauvegardeState extends State<PageSauvegarde> {
                   child: Text(_enCours ? 'Préparation…' : 'Sauvegarder'),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: _enCours
-                      ? null
-                      : () => ouvrirRestauration(context, widget.sauvegarde),
-                  child: const Text('Restaurer une sauvegarde'),
-                ),
+                if (widget.sauvegarde.peutRestaurer)
+                  OutlinedButton(
+                    onPressed: _enCours
+                        ? null
+                        : () => ouvrirRestauration(context, widget.sauvegarde),
+                    child: const Text('Restaurer une sauvegarde'),
+                  ),
               ],
             ),
           ),

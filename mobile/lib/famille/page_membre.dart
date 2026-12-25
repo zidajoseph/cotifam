@@ -128,7 +128,7 @@ class _PageMembreState extends State<PageMembre> {
       valider: () => _numero.text.trim().isEmpty || _ajouterNumero(),
       enregistrer: _enregistrer,
       autres: [
-        if (membre != null && membre.id != _famille.moi)
+        if (membre != null && membre.id != widget.app.registre.acteur.id)
           OutlinedButton(
             onPressed: _faireQuitter,
             child: const Text('Retirer de la famille'),

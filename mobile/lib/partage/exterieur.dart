@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart' hide XFile;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../registre.dart';
 import 'textes.dart';
 
 /// Échanges avec les autres applications du téléphone.
@@ -72,4 +73,37 @@ class ExterieurTelephone implements Exterieur {
     'pdf' => 'application/pdf',
     _ => 'application/octet-stream',
   };
+}
+
+/// Refuse les envois à une personne qui n'a pas le droit de partager.
+class ExterieurControle implements Exterieur {
+  const ExterieurControle(this._registre, this._exterieur);
+
+  final Registre _registre;
+  final Exterieur _exterieur;
+
+  @override
+  Future<bool> partager(String nom, Uint8List octets, {String? texte}) async {
+    _registre.exiger(Droit.partager);
+    return _exterieur.partager(nom, octets, texte: texte);
+  }
+
+  @override
+  Future<void> partagerTexte(String texte) async {
+    _registre.exiger(Droit.partager);
+    await _exterieur.partagerTexte(texte);
+  }
+
+  @override
+  Future<bool> whatsapp(String numero, String texte) async {
+    _registre.exiger(Droit.partager);
+    return _exterieur.whatsapp(numero, texte);
+  }
+
+  @override
+  Future<Uint8List?> choisir() => _exterieur.choisir();
+
+  @override
+  Future<Uint8List?> photo({required bool appareil}) =>
+      _exterieur.photo(appareil: appareil);
 }

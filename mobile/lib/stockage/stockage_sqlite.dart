@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../cagnottes/modeles.dart';
 import '../caisse/modeles.dart';
+import '../codes/modeles.dart';
 import '../dates.dart';
 import '../famille/modeles.dart';
 import 'donnees.dart';
@@ -27,6 +28,7 @@ class StockageSqlite implements Stockage {
     _version3,
     _version4,
     _version5,
+    _version6,
   ];
 
   static const _tablesProtegees = [
@@ -229,6 +231,14 @@ class StockageSqlite implements Stockage {
       valeur TEXT NOT NULL
     )''');
 
+  static Future<void> _version6(Database db) => db.execute('''
+    CREATE TABLE utilisateur (
+      membre_id TEXT PRIMARY KEY REFERENCES membre (id),
+      empreinte TEXT NOT NULL,
+      essais INTEGER NOT NULL,
+      attente TEXT
+    )''');
+
   /// Interdit de modifier ou d'effacer les lignes d'une table.
   static void _proteger(Batch lot, String table) {
     for (final action in ['UPDATE', 'DELETE']) {
@@ -250,12 +260,25 @@ class StockageSqlite implements Stockage {
     final cagnottes = await _lireCagnottes(_base);
     final evenements = await _lireEvenements(_base);
     final reglages = await _base.query('reglage');
+    final utilisateurs = await _base.query('utilisateur');
     return Donnees(
       famille: famille,
       cagnottes: cagnottes,
       evenements: evenements,
       reglages: {
         for (final r in reglages) r['cle']! as String: r['valeur']! as String,
+      },
+      utilisateurs: {
+        for (final u in utilisateurs)
+          u['membre_id']! as String: Utilisateur(
+            membreId: u['membre_id']! as String,
+            empreinte: u['empreinte']! as String,
+            essais: u['essais']! as int,
+            attente: switch (u['attente']) {
+              final String date => DateTime.parse(date),
+              _ => null,
+            },
+          ),
       },
       periodes: [
         for (final p in await _base.query('periode', orderBy: 'debut'))
@@ -453,6 +476,17 @@ class StockageSqlite implements Stockage {
           await t.insert('reglage', {'cle': cle, 'valeur': valeur});
         }
       }
+      for (final id in changement.sansCode) {
+        await _retirerCode(t, id);
+      }
+      for (final u in changement.utilisateurs) {
+        await t.insert('utilisateur', {
+          'membre_id': u.membreId,
+          'empreinte': u.empreinte,
+          'essais': u.essais,
+          'attente': u.attente?.toUtc().toIso8601String(),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
       for (final e in changement.evenements) {
         await _ecraser(t, 'evenement', {
           ...dansFamille,
@@ -533,6 +567,9 @@ class StockageSqlite implements Stockage {
     });
   }
 
+  static Future<void> _retirerCode(Transaction t, String membreId) =>
+      t.delete('utilisateur', where: 'membre_id = ?', whereArgs: [membreId]);
+
   static Future<void> _ecraser(
     Transaction t,
     String table,
@@ -583,6 +620,7 @@ class StockageSqlite implements Stockage {
         'dispense_jusqua': _ecrireOuNul(m.dispenseJusqua),
         'dispense_motif': m.dispenseMotif,
       });
+      if (!m.actif) await _retirerCode(t, m.id);
       await t.delete('numero', where: 'membre_id = ?', whereArgs: [m.id]);
       for (final (rang, n) in m.numeros.indexed) {
         await t.insert('numero', {

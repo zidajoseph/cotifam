@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cotifam/codes/empreintes.dart';
 import 'package:cotifam/cotifam.dart';
 import 'package:cotifam/famille/modeles.dart';
 import 'package:cotifam/partage/exterieur.dart';
@@ -71,6 +72,8 @@ class Telephone {
     stockage,
     exterieur: exterieur,
     notifications: notifications,
+    // Un calcul léger, sans fil séparé : les tests d'écran ne l'attendent pas.
+    empreintes: const Empreintes(memoire: 8, aPart: false),
     horloge: () => _temps.first,
   );
 

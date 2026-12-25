@@ -44,10 +44,33 @@ class Registre extends ChangeNotifier {
   Donnees get donnees => _donnees!;
   Famille get famille => _donnees!.famille;
 
-  /// Personne qui utilise l'application.
-  Membre get acteur => famille.membre(famille.moi);
+  /// Personne qui a ouvert l'application avec son code.
+  String? _session;
 
-  bool peut(Droit droit) => true;
+  /// Vrai si l'application attend un code. Sans aucun code créé, elle reste
+  /// ouverte et tout est permis.
+  bool get verrouille =>
+      (_donnees?.utilisateurs.isNotEmpty ?? false) && _session == null;
+
+  void verrouiller() {
+    if (_session == null) return;
+    _session = null;
+    notifyListeners();
+  }
+
+  /// Personne qui utilise l'application.
+  Membre get acteur => famille.membre(_session ?? famille.moi);
+
+  bool peut(Droit droit) {
+    if (_donnees?.utilisateurs.isEmpty ?? true) return true;
+    if (_session == null) return false;
+    final m = acteur;
+    return switch (droit) {
+      Droit.administrer => m.admin,
+      Droit.tenirCaisse => m.tresorier,
+      Droit.partager => m.admin || m.tresorier,
+    };
+  }
 
   /// Refuse l'action si la personne n'en a pas le droit.
   void exiger(Droit droit) {
@@ -58,19 +81,32 @@ class Registre extends ChangeNotifier {
 
   Future<void> charger() async {
     _donnees = await stockage.charger();
+    if (!(_donnees?.utilisateurs.containsKey(_session) ?? false)) {
+      _session = null;
+    }
     notifyListeners();
   }
 
   /// Écrit le changement avec ses lignes d'historique, puis relit la base :
   /// l'écran montre toujours ce qui est vraiment enregistré.
-  Future<void> ecrire(Changement changement, List<String> notes) async {
+  ///
+  /// [auteur] remplace le nom de la personne qui agit, et [session] ouvre
+  /// l'application pour ce membre, avec le changement.
+  Future<void> ecrire(
+    Changement changement,
+    List<String> notes, {
+    String? auteur,
+    String? session,
+  }) async {
     final famille = changement.famille;
-    final auteur = _donnees == null ? famille.membre(famille.moi) : acteur;
+    final nom =
+        auteur ?? (_donnees == null ? famille.membre(famille.moi) : acteur).nom;
     final quand = maintenant();
     await stockage.enregistrer(changement, [
       for (final texte in notes)
-        Entree(quand: quand, auteur: auteur.nom, texte: texte),
+        Entree(quand: quand, auteur: nom, texte: texte),
     ]);
+    if (session != null) _session = session;
     await charger();
   }
 

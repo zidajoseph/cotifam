@@ -147,10 +147,14 @@ class Famille {
 
   Membre? get tresorier => actifs.where((m) => m.tresorier).firstOrNull;
 
-  Famille copie({Map<String, int>? paliers, List<Membre>? membres}) => Famille(
+  Famille copie({
+    Map<String, int>? paliers,
+    List<Membre>? membres,
+    String? moi,
+  }) => Famille(
     id: id,
     nom: nom,
-    moi: moi,
+    moi: moi ?? this.moi,
     paliers: paliers ?? this.paliers,
     membres: membres ?? this.membres,
     premierMois: premierMois,

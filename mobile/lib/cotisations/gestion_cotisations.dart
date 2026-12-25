@@ -176,7 +176,7 @@ class GestionCotisations {
     );
   }
 
-  Future<void> leverDispense(Membre membre) {
+  Future<void> leverDispense(Membre membre) async {
     _registre.exiger(Droit.tenirCaisse);
     return _changerDispense(
       membre.avecDispense(null, null),

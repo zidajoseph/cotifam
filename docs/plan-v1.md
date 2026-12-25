@@ -9,7 +9,7 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 | 3 | Dépenses et tableau de bord | Fait, à essayer sur téléphone |
 | 4 | Cagnottes par événement | Fait, à essayer sur téléphone |
 | 5 | Partages et rappels | Fait, à essayer sur téléphone |
-| 6 | Utilisateurs sur le téléphone | À faire |
+| 6 | Utilisateurs sur le téléphone | Fait, à essayer sur téléphone |
 | 7 | Famille pilote et Google Play | À faire |
 
 ## Étape 1. Famille et protection des données
@@ -109,12 +109,12 @@ Suivi de toutes les fonctionnalités, dans l'ordre de réalisation. Une case coc
 
 ## Étape 6. Utilisateurs sur le téléphone
 
-- [ ] Facultatif : sans utilisateur créé, l'application s'ouvre directement
-- [ ] Un code par utilisateur, lié à un membre
-- [ ] Droits de l'administrateur, du trésorier et du membre, vérifiés aussi hors des écrans
-- [ ] L'historique indique l'utilisateur qui a agi
-- [ ] Verrouillage automatique, attente après plusieurs erreurs
-- [ ] Code oublié : remplacement par un administrateur, code de secours pour le dernier
+- [x] Facultatif : sans utilisateur créé, l'application s'ouvre directement
+- [x] Un code par utilisateur, lié à un membre
+- [x] Droits de l'administrateur, du trésorier et du membre, vérifiés aussi hors des écrans
+- [x] L'historique indique l'utilisateur qui a agi
+- [x] Verrouillage automatique, attente après plusieurs erreurs
+- [x] Code oublié : remplacement par un administrateur, code de secours pour le dernier
 
 | | Administrateur | Trésorier | Membre |
 |---|---|---|---|

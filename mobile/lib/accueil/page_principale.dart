@@ -4,6 +4,7 @@ import '../cagnottes/page_cagnotte_modifier.dart';
 import '../cagnottes/page_cagnottes.dart';
 import '../cagnottes/page_evenements.dart';
 import '../caisse/page_solde_depart.dart';
+import '../codes/page_codes.dart';
 import '../cotifam.dart';
 import '../cotisations/gestion_cotisations.dart';
 import '../ecrans/formulaire.dart';
@@ -39,6 +40,14 @@ class _PagePrincipaleState extends State<PagePrincipale> {
         backgroundColor: Couleurs.bordeaux,
         foregroundColor: Colors.white,
         title: Text('Famille ${app.registre.famille.nom}'),
+        actions: [
+          if (app.codes.personnes.isNotEmpty)
+            IconButton(
+              tooltip: 'Verrouiller',
+              onPressed: app.registre.verrouiller,
+              icon: const Icon(Icons.lock_outline),
+            ),
+        ],
       ),
       floatingActionButton: switch (_onglet) {
         1 when app.registre.peut(Droit.administrer) =>
@@ -164,6 +173,22 @@ class _Plus extends StatelessWidget {
               'Événements',
               'La liste proposée pour les cagnottes',
               PageEvenements(app: app),
+            ),
+          if (peut(Droit.administrer))
+            (
+              Icons.lock_outline,
+              'Codes d’accès',
+              app.codes.personnes.isEmpty
+                  ? 'Pour partager ce téléphone à plusieurs'
+                  : 'Ouvert par ${app.registre.acteur.nom}',
+              PageCodes(app: app),
+            )
+          else
+            (
+              Icons.lock_outline,
+              'Mon code',
+              'Ouvert par ${app.registre.acteur.nom}',
+              PageCode(app: app, membre: app.registre.acteur),
             ),
           (
             Icons.history,

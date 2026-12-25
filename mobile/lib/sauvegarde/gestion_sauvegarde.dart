@@ -84,16 +84,22 @@ class GestionSauvegarde extends ChangeNotifier {
     );
   }
 
+  bool get peutRestaurer => _registre.peut(Droit.administrer);
+
   Future<void> restaurer(Apercu apercu) async {
-    if (_registre.donneesOuNul != null) _registre.exiger(Droit.administrer);
+    if (!peutRestaurer) _registre.exiger(Droit.administrer);
+    final acteur = _registre.donneesOuNul == null ? null : _registre.acteur.nom;
     final quand = apercu.sauvegarde.quand;
     await _stockage.remplacer(apercu.sauvegarde.base);
+    // Les codes sont maintenant ceux de la sauvegarde.
+    _registre.verrouiller();
     // La base a changé : les écrans doivent suivre, même après une erreur.
     await _registre.charger();
     await _stockage.noterSauvegarde(quand);
     await _registre.ecrire(
       Changement(famille: _registre.famille, reglages: GestionAvis.oublier),
       ['Données restaurées depuis la sauvegarde du ${afficherDate(quand)}'],
+      auteur: acteur,
     );
     await _cotisations.mettreAJour();
   }

@@ -30,6 +30,7 @@ class GestionAvis {
 
   /// Rend `false` si le téléphone refuse les notifications.
   Future<bool> changer({required bool actifs}) async {
+    _registre.exiger(Droit.partager);
     if (actifs && !await _notifications.autoriser()) return false;
     await _registre.ecrire(
       Changement(

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../cagnottes/modeles.dart';
 import '../caisse/modeles.dart';
+import '../codes/modeles.dart';
 import '../cotisations/calculs.dart';
 import '../famille/modeles.dart';
 
@@ -16,6 +17,7 @@ class Donnees {
     this.cagnottes = const [],
     this.evenements = evenementsPredefinis,
     this.reglages = const {},
+    this.utilisateurs = const {},
   });
 
   final Famille famille;
@@ -38,6 +40,9 @@ class Donnees {
 
   /// Préférences de ce téléphone.
   final Map<String, String> reglages;
+
+  /// Personnes qui ont un code, par identifiant de membre.
+  final Map<String, Utilisateur> utilisateurs;
 
   Cagnotte cagnotte(String id) => cagnottes.firstWhere((c) => c.id == id);
   Evenement evenement(String id) => evenements.firstWhere((e) => e.id == id);
@@ -140,6 +145,8 @@ class Changement {
     this.cagnottes = const [],
     this.evenements = const [],
     this.reglages = const {},
+    this.utilisateurs = const [],
+    this.sansCode = const {},
   });
 
   final Famille famille;
@@ -160,4 +167,10 @@ class Changement {
 
   /// Préférences à changer, ou à oublier si la valeur est `null`.
   final Map<String, String?> reglages;
+
+  /// Codes à ajouter ou à remplacer.
+  final List<Utilisateur> utilisateurs;
+
+  /// Membres dont le code disparaît.
+  final Set<String> sansCode;
 }
